@@ -361,7 +361,9 @@ def classify_record(record: dict[str, Any]) -> tuple[str, str] | None:
     class_name = record["class"]
     lower = class_name.lower()
     resource = record.get("resource")
-    if resource and ("deposit" in lower or "meta" in lower):
+    if "deep_mining_ore_deposit" in lower or "metadeposit" in lower:
+        return "deepOreSites", str(resource or "Unknown")
+    if resource and "deposit" in lower:
         return "resources", str(resource)
     if "caveentrance" in lower:
         return "caves", clean_name(class_name)
@@ -444,6 +446,7 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
         "players": players,
         "bases": [],
         "resources": [],
+        "deepOreSites": [],
         "caves": [],
         "drops": [],
         "other": [],
@@ -466,11 +469,23 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
         layer, label = classification
         point = map_point(record["translation"], bounds)
         if layer == "resources":
-            feed[layer].append({"type": label, **point})
+            feed[layer].append({"type": label, "rawClass": record["class"], **point})
+        elif layer == "deepOreSites":
+            lower_class = record["class"].lower()
+            feed[layer].append(
+                {
+                    "type": label,
+                    "name": f"{label} Deep Ore Deposit",
+                    "kind": "Cave" if "cave" in lower_class else "Surface",
+                    "rawClass": record["class"],
+                    **point,
+                }
+            )
         else:
             feed[layer].append({"name": label, **point})
 
     feed["resources"] = dedupe_points(feed["resources"])
+    feed["deepOreSites"] = dedupe_points(feed["deepOreSites"])
     feed["bases"] = dedupe_points(feed["bases"], grid=40)
     feed["caves"] = dedupe_points(feed["caves"])
     feed["drops"] = dedupe_points(feed["drops"], grid=6)
@@ -479,11 +494,17 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
     feed["summary"] = {
         "players": len(feed["players"]),
         "resources": len(feed["resources"]),
+        "oreDeposits": len(feed["resources"]),
+        "deepOreSites": len(feed["deepOreSites"]),
         "bases": len(feed["bases"]),
         "caves": len(feed["caves"]),
         "drops": len(feed["drops"]),
         "other": len(feed["other"]),
         "ores": {ore_type: sum(1 for item in feed["resources"] if item["type"] == ore_type) for ore_type in feed["oreTypes"]},
+        "deepOreSiteTypes": {
+            ore_type: sum(1 for item in feed["deepOreSites"] if item["type"] == ore_type)
+            for ore_type in sorted({item["type"] for item in feed["deepOreSites"]})
+        },
         "otherMarkers": dict(sorted(Counter(item["name"] for item in feed["other"]).items())),
     }
 
@@ -509,7 +530,8 @@ def main() -> int:
     print(f"Wrote {args.output}")
     print(
         "Exported "
-        f"{len(feed['players'])} players, {len(feed['resources'])} resources, "
+        f"{len(feed['players'])} players, {len(feed['resources'])} ore deposits, "
+        f"{len(feed['deepOreSites'])} deep ore deposit sites, "
         f"{len(feed['bases'])} base objects, {len(feed['caves'])} caves, "
         f"{len(feed['drops'])} drops, {len(feed['other'])} other markers."
     )

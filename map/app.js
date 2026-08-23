@@ -1,9 +1,10 @@
 (function () {
+  const APP_VERSION = "1.0.0";
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
 
   const state = {
-    config: { dataUrl: "live-map.json", pollIntervalMs: 5000, mapImageUrl: "", tileBaseUrl: "" },
+    config: { mode: "snapshot", dataUrl: "live-map.json", pollIntervalMs: 5000, mapImageUrl: "", tileBaseUrl: "" },
     data: null,
     filters: new Set(),
     view: { scale: 0.7, x: 0, y: 0 },
@@ -21,11 +22,13 @@
 
   const els = {
     prospectName: document.getElementById("prospectName"),
+    appVersion: document.getElementById("appVersion"),
     connectionDot: document.getElementById("connectionDot"),
     connectionText: document.getElementById("connectionText"),
     lastUpdated: document.getElementById("lastUpdated"),
     playerCount: document.getElementById("playerCount"),
     resourceCount: document.getElementById("resourceCount"),
+    deepOreCount: document.getElementById("deepOreCount"),
     weather: document.getElementById("weather"),
     worldTime: document.getElementById("worldTime"),
     structureCount: document.getElementById("structureCount"),
@@ -74,6 +77,8 @@
     rows: 16,
     mapSize: 4096
   };
+
+  if (els.appVersion) els.appVersion.textContent = "v" + APP_VERSION;
 
   function resize() {
     const ratio = window.devicePixelRatio || 1;
@@ -138,8 +143,13 @@
     } catch (error) {
       console.warn("Using default map config", error);
     }
+    state.config.mode = normalizeMode(state.config.mode);
     loadMapImage(state.config.mapImageUrl);
     loadTiles(state.config.tileBaseUrl);
+  }
+
+  function normalizeMode(mode) {
+    return String(mode || "snapshot").toLowerCase() === "live" ? "live" : "snapshot";
   }
 
   function loadMapImage(url) {
@@ -189,7 +199,7 @@
       const firstLoad = !state.data;
       state.data = await response.json();
       state.lastFetch = new Date();
-      setStatus(true);
+      setStatus(true, feedUpdatedText());
       updateHud();
       buildLegend();
       if (firstLoad) fitMap();
@@ -201,10 +211,18 @@
 
   function setStatus(online, message) {
     els.connectionDot.classList.toggle("online", online);
-    els.connectionText.textContent = online ? "Live" : "Offline";
-    els.lastUpdated.textContent = online && state.lastFetch
-      ? "Updated " + state.lastFetch.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })
-      : message || "Waiting for feed";
+    els.connectionText.textContent = online ? statusLabel() : "Offline";
+    els.lastUpdated.textContent = online ? message || feedUpdatedText() : message || "Waiting for feed";
+  }
+
+  function statusLabel() {
+    return state.config.mode === "live" ? "Live Feed" : "Snapshot";
+  }
+
+  function feedUpdatedText() {
+    const updatedAt = state.data && state.data.updatedAt ? new Date(state.data.updatedAt) : state.lastFetch;
+    if (!updatedAt || Number.isNaN(updatedAt.getTime())) return "Loaded";
+    return "Updated " + updatedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
   }
 
   function filterKey(group, value) {
@@ -220,7 +238,8 @@
     }
     els.layerList.innerHTML = "";
     addLegendGroup("Core", desired.filter(function (item) { return item.group === "core"; }));
-    addLegendGroup("Ore Deposits", desired.filter(function (item) { return item.group === "ore"; }));
+    addLegendGroup("Deep Ore Deposits", desired.filter(function (item) { return item.group === "deepOreSites"; }));
+    addLegendGroup("Ore Nodes", desired.filter(function (item) { return item.group === "ore"; }));
     addLegendGroup("Other Markers", desired.filter(function (item) { return item.group === "other"; }));
   }
 
@@ -228,6 +247,7 @@
     const data = state.data || {};
     const summary = data.summary || {};
     const oreCounts = summary.ores || {};
+    const deepOreSiteCounts = summary.deepOreSiteTypes || summary.deepOres || {};
     const otherCounts = summary.otherMarkers || {};
     const items = [
       { group: "core", key: filterKey("core", "players"), label: "Players", count: (data.players || []).length, color: markerPalette.player, shape: "circle" },
@@ -235,6 +255,9 @@
       { group: "core", key: filterKey("core", "drops"), label: "Drop Ships", count: (data.drops || []).length, color: markerPalette.drop, shape: "diamond" },
       { group: "core", key: filterKey("core", "caves"), label: "Caves", count: (data.caves || []).length, color: markerPalette.cave, shape: "triangle" }
     ];
+    Object.keys(deepOreSiteCounts).sort().forEach(function (ore) {
+      items.push({ group: "deepOreSites", key: filterKey("deepOreSites", ore), label: ore, count: deepOreSiteCounts[ore], color: oreColor(ore), shape: "diamond" });
+    });
     Object.keys(oreCounts).sort().forEach(function (ore) {
       items.push({ group: "ore", key: filterKey("ore", ore), label: ore, count: oreCounts[ore], color: oreColor(ore), shape: "circle" });
     });
@@ -276,11 +299,13 @@
   function updateHud() {
     const data = state.data || {};
     const resources = data.resources || [];
+    const deepOreSites = getDeepOreSites(data);
     const players = data.players || [];
     const summary = data.summary || {};
     els.prospectName.textContent = data.prospect || "Unknown prospect";
     els.playerCount.textContent = String(players.length);
-    els.resourceCount.textContent = String(resources.length);
+    els.resourceCount.textContent = String(summary.resources || resources.length);
+    els.deepOreCount.textContent = String(summary.deepOreSites || summary.deepOre || deepOreSites.length);
     els.structureCount.textContent = String(summary.bases || (data.bases || []).length);
     els.caveCount.textContent = String(summary.caves || (data.caves || []).length);
     els.dropCount.textContent = String(summary.drops || (data.drops || []).length);
@@ -309,6 +334,7 @@
       return;
     }
     drawResources();
+    drawDeepOreSites();
     drawCaves();
     drawDrops();
     drawOther();
@@ -397,6 +423,13 @@
     });
   }
 
+  function drawDeepOreSites() {
+    getDeepOreSites(state.data).forEach(function (deposit) {
+      if (!state.filters.has(filterKey("deepOreSites", deposit.type))) return;
+      drawDeepOreMarker(deposit, state.hover && state.hover.item === deposit);
+    });
+  }
+
   function drawCaves() {
     if (!state.filters.has(filterKey("core", "caves"))) return;
     (state.data.caves || []).forEach(function (cave) {
@@ -473,6 +506,27 @@
     ctx.stroke();
   }
 
+  function drawDeepOreMarker(point, active) {
+    const screen = worldToScreen(point);
+    const radius = active ? 8 : 5.5;
+    if (screen.x < -30 || screen.x > canvas.clientWidth + 30 || screen.y < -30 || screen.y > canvas.clientHeight + 30) return;
+    ctx.save();
+    ctx.fillStyle = oreColor(point.type);
+    ctx.strokeStyle = point.kind === "Cave" ? "#ffffff" : "rgba(0,0,0,0.72)";
+    ctx.lineWidth = point.kind === "Cave" ? 2.2 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(screen.x, screen.y - radius);
+    ctx.lineTo(screen.x + radius, screen.y);
+    ctx.lineTo(screen.x, screen.y + radius);
+    ctx.lineTo(screen.x - radius, screen.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(8,13,12,0.72)";
+    ctx.fillRect(screen.x - 2, screen.y - radius - 2, 4, radius * 2 + 4);
+    ctx.restore();
+  }
+
   function drawHover() {
     if (!state.hover) return;
     const screen = worldToScreen(state.hover.item);
@@ -501,7 +555,7 @@
     ctx.fillStyle = "#eef4e8";
     ctx.font = "16px system-ui";
     ctx.textAlign = "center";
-    ctx.fillText("Loading live map feed", width / 2, height / 2 + 5);
+    ctx.fillText("Loading map snapshot", width / 2, height / 2 + 5);
     ctx.textAlign = "start";
   }
 
@@ -513,6 +567,7 @@
     addHoverCandidates(candidates, state.data.drops || [], "Drop Ship", filterKey("core", "drops"));
     addHoverCandidates(candidates, state.data.caves || [], "Cave", filterKey("core", "caves"));
     (state.data.resources || []).forEach(function (item) { addHoverPoint(candidates, item, item.type || "Ore", filterKey("ore", item.type)); });
+    getDeepOreSites(state.data).forEach(function (item) { addHoverPoint(candidates, item, (item.type || "Unknown") + " Deep Ore Deposit", filterKey("deepOreSites", item.type)); });
     (state.data.other || []).forEach(function (item) { addHoverPoint(candidates, item, item.name || "Marker", filterKey("other", item.name)); });
     return candidates.reduce(function (best, candidate) {
       const screen = worldToScreen(candidate.item);
@@ -534,11 +589,20 @@
     candidates.push({ item, label });
   }
 
+  function getDeepOreSites(data) {
+    if (!data) return [];
+    return data.deepOreSites || data.deepOre || [];
+  }
+
   function showTooltip(hover, pageX, pageY) {
+    const details = [];
+    if (hover.item.kind) details.push("Kind: " + escapeHtml(hover.item.kind));
+    if (hover.item.rawClass) details.push("Class: " + escapeHtml(hover.item.rawClass));
     els.tooltip.innerHTML = [
       "<strong>" + escapeHtml(hover.label) + "</strong>",
       "Grid: " + escapeHtml(formatGrid(hover.item)),
-      "<br>World: " + escapeHtml(formatWorld(hover.item))
+      "<br>World: " + escapeHtml(formatWorld(hover.item)),
+      details.length ? "<br>" + details.join("<br>") : ""
     ].join("");
     els.tooltip.style.left = Math.min(canvas.clientWidth - 280, pageX + 14) + "px";
     els.tooltip.style.top = Math.min(canvas.clientHeight - 90, pageY + 14) + "px";
@@ -672,6 +736,8 @@
   loadConfig().then(function () {
     resize();
     fetchMap();
-    window.setInterval(fetchMap, Math.max(1000, state.config.pollIntervalMs));
+    if (state.config.mode === "live") {
+      window.setInterval(fetchMap, Math.max(1000, state.config.pollIntervalMs));
+    }
   });
 })();

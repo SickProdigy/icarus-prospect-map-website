@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101813">
-    <title>Sick Gaming Icarus Map</title>
+    <title>Sick Gaming Icarus Prospect Map</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <main class="app-shell">
-      <section class="map-stage" aria-label="Live Icarus map">
+      <section class="map-stage" aria-label="Icarus prospect map">
         <canvas id="mapCanvas" aria-label="Prospect map canvas"></canvas>
 
         <div class="topbar">
           <div class="brand">
             <span class="brand-mark">SG</span>
             <div>
-              <h1>Icarus Live Map</h1>
+              <h1>Icarus Prospect Map</h1>
               <p id="prospectName">Loading prospect...</p>
             </div>
           </div>
@@ -53,7 +53,8 @@
             </div>
             <dl class="stats">
               <div><dt>Players</dt><dd id="playerCount">0</dd></div>
-              <div><dt>Resources</dt><dd id="resourceCount">0</dd></div>
+              <div><dt>Ore Nodes</dt><dd id="resourceCount">0</dd></div>
+              <div><dt>Deep Ore</dt><dd id="deepOreCount">0</dd></div>
               <div><dt>Structures</dt><dd id="structureCount">0</dd></div>
               <div><dt>Caves</dt><dd id="caveCount">0</dd></div>
               <div><dt>Drops</dt><dd id="dropCount">0</dd></div>
@@ -71,7 +72,10 @@
           </section>
         </aside>
 
-        <div id="coordReadout" class="coord-readout">x: -- y: --</div>
+        <div class="coord-readout">
+          <span id="coordReadout">x: -- y: --</span>
+          <span id="appVersion" class="app-version">v1.0.0</span>
+        </div>
         <div id="mapTooltip" class="map-tooltip"></div>
       </section>
     </main>

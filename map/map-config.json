@@ -1,4 +1,5 @@
 {
+  "mode": "snapshot",
   "dataUrl": "live-map.json",
   "pollIntervalMs": 5000,
   "mapImageUrl": "",
