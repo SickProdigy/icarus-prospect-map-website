@@ -1,0 +1,6 @@
+{
+  "dataUrl": "live-map.json",
+  "pollIntervalMs": 5000,
+  "mapImageUrl": "",
+  "tileBaseUrl": "tiles/olympus"
+}

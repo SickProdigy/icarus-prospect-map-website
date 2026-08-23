@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101813">
+    <title>Sick Gaming Icarus Map</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="map-stage" aria-label="Live Icarus map">
+        <canvas id="mapCanvas" aria-label="Prospect map canvas"></canvas>
+
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark">SG</span>
+            <div>
+              <h1>Icarus Live Map</h1>
+              <p id="prospectName">Loading prospect...</p>
+            </div>
+          </div>
+
+          <div class="status-strip">
+            <span id="connectionDot" class="status-dot"></span>
+            <span id="connectionText">Connecting</span>
+            <span id="lastUpdated">--</span>
+          </div>
+        </div>
+
+        <nav class="toolbar" aria-label="Map tools">
+          <button id="zoomIn" class="icon-button" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zoomOut" class="icon-button" type="button" title="Zoom out" aria-label="Zoom out">-</button>
+          <button id="resetView" class="icon-button" type="button" title="Reset view" aria-label="Reset view">⌂</button>
+          <button id="locateParty" class="icon-button" type="button" title="Center party" aria-label="Center party">⌖</button>
+        </nav>
+
+        <aside class="side-panel" aria-label="Map controls and roster">
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Layers</h2>
+              <div class="mini-actions">
+                <button id="showAllLayers" type="button">All</button>
+                <button id="hideAllLayers" type="button">None</button>
+              </div>
+            </div>
+            <div id="layerList" class="layer-list"></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Prospect</h2>
+            </div>
+            <dl class="stats">
+              <div><dt>Players</dt><dd id="playerCount">0</dd></div>
+              <div><dt>Resources</dt><dd id="resourceCount">0</dd></div>
+              <div><dt>Structures</dt><dd id="structureCount">0</dd></div>
+              <div><dt>Caves</dt><dd id="caveCount">0</dd></div>
+              <div><dt>Drops</dt><dd id="dropCount">0</dd></div>
+              <div><dt>Other</dt><dd id="otherCount">0</dd></div>
+              <div><dt>Weather</dt><dd id="weather">--</dd></div>
+              <div><dt>Time</dt><dd id="worldTime">--</dd></div>
+            </dl>
+          </section>
+
+          <section class="panel-section roster-section">
+            <div class="section-heading">
+              <h2>Team</h2>
+            </div>
+            <div id="playerList" class="player-list"></div>
+          </section>
+        </aside>
+
+        <div id="coordReadout" class="coord-readout">x: -- y: --</div>
+        <div id="mapTooltip" class="map-tooltip"></div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
