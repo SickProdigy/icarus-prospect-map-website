@@ -1,6 +1,6 @@
 # Icarus Prospect Map
 
-Current version: `1.0.0`
+Current version: `1.0.1`
 
 A dependency-free static webpage for hosting an Icarus prospect map snapshot at a path such as:
 

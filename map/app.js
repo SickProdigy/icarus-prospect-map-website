@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.0.1";
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
 
