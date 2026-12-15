@@ -1,0 +1,9 @@
+.git
+.private
+.env
+map
+__pycache__
+tests
+
+**/__pycache__
+**/*.pyc

@@ -7,6 +7,9 @@ import argparse
 import base64
 import json
 import math
+import os
+import tempfile
+import time
 import struct
 import zlib
 from collections import Counter
@@ -16,17 +19,18 @@ from pathlib import Path
 from typing import Any
 
 
-DEFAULT_SOURCE = (
-    r"S:\Documents\prodigy\Coding-Programming\docker-containers2\icarus-server"
-    r"\data\Saved\PlayerData\DedicatedServer\Prospects\SG-Olympus.json"
-)
+DEFAULT_SOURCE = Path("/prospects/Elysium Try.json")
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "map" / "live-map.json"
-GRID_ORIGIN_X = -403915
-GRID_ORIGIN_Y = -402703
-TILE_WIDTH = 50496
-TILE_HEIGHT = 50348
 GRID_COLS = 16
 GRID_ROWS = 16
+# Icarus Intel's 16 x 50400 cm world grid, centered at world (0, 0).
+# Both local terrain sets use this extent; do not infer it from actor bounds.
+MAP_PROFILES = {
+    "olympus": {"prospectKeys": ["Outpost006_Olympus", "OpenWorld_Olympus"],
+                "min_x": -403200, "max_x": 403200, "min_y": -403200, "max_y": 403200},
+    "elysium": {"prospectKeys": ["OpenWorld_Elysium"],
+                "min_x": -403200, "max_x": 403200, "min_y": -403200, "max_y": 403200},
+}
 MAP_SIZE = 4096
 KNOWN_RESOURCE_TYPES = {
     "Aluminium",
@@ -244,11 +248,46 @@ def find_property(props: list[UeProperty], name: str) -> UeProperty | None:
     return None
 
 
+def stable_save_copy(path: Path, attempts: int = 3) -> tuple[bytes, float]:
+    """Copy a completed save; never export from a file changing during the read."""
+    for attempt in range(attempts):
+        before = path.stat()
+        data = path.read_bytes()
+        time.sleep(0.2)
+        after = path.stat()
+        if (before.st_ino, before.st_size, before.st_mtime_ns) == (after.st_ino, after.st_size, after.st_mtime_ns) and len(data) == after.st_size:
+            return data, after.st_mtime
+        time.sleep(0.3 * (attempt + 1))
+    raise RuntimeError("Save changed during copy; retaining the last successful export")
+
+
 def load_prospect(path: Path) -> tuple[dict[str, Any], list[UeProperty]]:
-    root = json.loads(path.read_text(encoding="utf-8-sig"))
-    compressed = base64.b64decode(root["ProspectBlob"]["BinaryBlob"])
+    # The immutable bytes object is the temporary copy. Decode only after checking stability.
+    data, modified = stable_save_copy(path)
+    root = json.loads(data.decode("utf-8-sig"))
+    root["_snapshotModifiedAt"] = modified
+    compressed = base64.b64decode(root["ProspectBlob"]["BinaryBlob"], validate=True)
     blob = zlib.decompress(compressed)
-    return root, UeReader(blob).read_properties()
+    props = UeReader(blob).read_properties()
+    if not find_property(props, "StateRecorderBlobs"):
+        raise ValueError("Save has no actor state; retaining the last successful export")
+    return root, props
+
+
+def atomic_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix="." + path.name, dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(data, stream, indent=2, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def actor_records(props: list[UeProperty]) -> list[dict[str, Any]]:
@@ -323,13 +362,15 @@ def grid_cell(x: float, y: float) -> str:
     return f"{chr(65 + col)}{row + 1}"
 
 
-def fixed_bounds() -> dict[str, float]:
-    return {
-        "min_x": GRID_ORIGIN_X,
-        "max_x": GRID_ORIGIN_X + TILE_WIDTH * GRID_COLS,
-        "min_y": GRID_ORIGIN_Y,
-        "max_y": GRID_ORIGIN_Y + TILE_HEIGHT * GRID_ROWS,
-    }
+def fixed_bounds(map_id: str = "olympus") -> dict[str, float]:
+    return {key: MAP_PROFILES[map_id][key] for key in ("min_x", "max_x", "min_y", "max_y")}
+
+
+def map_for_prospect(key: str) -> str:
+    for map_id, profile in MAP_PROFILES.items():
+        if key in profile["prospectKeys"]:
+            return map_id
+    raise ValueError(f"Unsupported terrain/prospect key: {key!r}; configure a verified map profile first")
 
 
 def valid_vector(point: Any) -> bool:
@@ -403,8 +444,11 @@ def dedupe_points(items: list[dict[str, Any]], grid: int = 28) -> list[dict[str,
 def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
     root, props = load_prospect(source)
     records = actor_records(props)
-    bounds = fixed_bounds()
+    if not records:
+        raise ValueError("No readable actors; retaining the last successful export")
     prospect_info = root.get("ProspectInfo", {})
+    map_id = map_for_prospect(prospect_info.get("ProspectDTKey", ""))
+    bounds = fixed_bounds(map_id)
     members = prospect_info.get("AssociatedMembers", [])
     player_record_by_key = {
         (str(record.get("player_id")), record.get("chr_slot")): record
@@ -420,8 +464,10 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
         if not member.get("IsCurrentlyPlaying"):
             continue
         player_record = player_record_by_key.get((str(member.get("UserID")), member.get("ChrSlot")))
-        point = {"x": 2048, "y": 2048}
-        health = 100
+        if not player_record or not valid_vector(player_record["translation"]):
+            continue
+        point = map_point(player_record["translation"], bounds)
+        health = None
         if player_record and valid_vector(player_record["translation"]):
             point = map_point(player_record["translation"], bounds)
             raw_health = player_record.get("health")
@@ -433,16 +479,18 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
                 **point,
                 "health": health,
                 "color": colors[index % len(colors)],
-                "status": member.get("Status", ""),
+                "status": "Saved position",
             }
         )
 
+    save_time = datetime.fromtimestamp(root["_snapshotModifiedAt"], timezone.utc).isoformat()
     feed: dict[str, Any] = {
         "prospect": prospect_info.get("ProspectID") or source.stem,
-        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "updatedAt": save_time,
+        "exportedAt": datetime.now(timezone.utc).isoformat(),
         "weather": "Unknown",
         "worldTime": "",
-        "map": {"width": 4096, "height": 4096},
+        "map": {"id": map_id, "width": MAP_SIZE, "height": MAP_SIZE, "cols": GRID_COLS, "rows": GRID_ROWS, "bounds": bounds},
         "players": players,
         "bases": [],
         "resources": [],
@@ -453,8 +501,7 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
         "summary": {},
         "oreTypes": [],
         "source": {
-            "path": str(source),
-            "lastModified": datetime.fromtimestamp(source.stat().st_mtime, timezone.utc).isoformat(),
+            "lastModified": save_time,
             "prospectKey": prospect_info.get("ProspectDTKey", ""),
             "bounds": bounds,
         },
@@ -525,8 +572,7 @@ def main() -> int:
     args = parser.parse_args()
 
     feed = make_feed(args.source, debug=args.debug)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(feed, indent=2), encoding="utf-8")
+    atomic_json(args.output, feed)
     print(f"Wrote {args.output}")
     print(
         "Exported "

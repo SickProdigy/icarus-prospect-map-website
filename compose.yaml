@@ -1,0 +1,17 @@
+services:
+  publisher:
+    build: .
+    image: sickgaming/icarus-map-publisher:local
+    restart: unless-stopped
+    read_only: true
+    init: true
+    mem_limit: 768m
+    cpus: 0.5
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    volumes:
+      - ${ICARUS_PROSPECTS_DIR:?Set ICARUS_PROSPECTS_DIR in .env}:/prospects:ro
+      - ${ICARUS_SETTINGS_FILE:?Set ICARUS_SETTINGS_FILE in .env}:/server-settings.ini:ro
+      - ${ICARUS_PUBLISHER_CONFIG_DIR:?Set ICARUS_PUBLISHER_CONFIG_DIR in .env}:/run/config:ro

@@ -500,3 +500,11 @@ h2 {
     display: none;
   }
 }
+
+.prospect-picker label { display: block; font-weight: 800; margin-bottom: 10px; }
+.prospect-picker select { width: 100%; padding: 10px; background: #17221b; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.prospect-picker p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 10px 0; }
+.prospect-picker a, .credits a { color: var(--accent-2); }
+.credits { color: var(--muted); font-size: 11px; }
+.status-strip { flex-wrap: wrap; white-space: normal; }
+#lastUpdated { font-variant-numeric: tabular-nums; }

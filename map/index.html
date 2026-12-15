@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A Sick Gaming Icarus prospect map showing players, bases, ore nodes, deep ore deposits, caves, geysers, and drop ships on an interactive Olympus map.">
+    <meta name="description" content="A Sick Gaming Icarus prospect map showing players, bases, ore nodes, deep ore deposits, caves, geysers, and drop ships on an interactive prospect map.">
     <meta name="theme-color" content="#101813">
     <meta property="og:site_name" content="Sick Gaming">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Sick Gaming Icarus Prospect Map">
-    <meta property="og:description" content="Track an Icarus prospect with an interactive Olympus map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
+    <meta property="og:description" content="Track an Icarus prospect with an interactive prospect map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
     <meta property="og:url" content="https://icarus.sickgaming.net/map/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Sick Gaming Icarus Prospect Map">
-    <meta name="twitter:description" content="Track an Icarus prospect with an interactive Olympus map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
+    <meta name="twitter:description" content="Track an Icarus prospect with an interactive prospect map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
     <link rel="canonical" href="https://icarus.sickgaming.net/map/">
     <title>Sick Gaming Icarus Prospect Map</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=1.1.0">
   </head>
   <body>
     <main class="app-shell">
@@ -42,10 +42,16 @@
           <button id="zoomIn" class="icon-button" type="button" title="Zoom in" aria-label="Zoom in">+</button>
           <button id="zoomOut" class="icon-button" type="button" title="Zoom out" aria-label="Zoom out">-</button>
           <button id="resetView" class="icon-button" type="button" title="Reset view" aria-label="Reset view">⌂</button>
-          <button id="locateParty" class="icon-button" type="button" title="Center party" aria-label="Center party">⌖</button>
+          <button id="locateParty" class="icon-button" type="button" title="Center party" aria-label="Center party">◉</button>
         </nav>
 
         <aside class="side-panel" aria-label="Map controls and roster">
+          <section class="panel-section prospect-picker">
+            <label for="prospectSelect">Prospects</label>
+            <select id="prospectSelect" aria-describedby="prospectNote"></select>
+            <p id="prospectNote">Choose a prospect to explore its saved map.</p>
+            <a href="https://sickgaming.net/">SickGaming community ↗</a>
+          </section>
           <section class="panel-section">
             <div class="section-heading">
               <h2>Layers</h2>
@@ -76,19 +82,22 @@
 
           <section class="panel-section roster-section">
             <div class="section-heading">
-              <h2>Team</h2>
+              <h2>Saved player positions</h2>
             </div>
             <div id="playerList" class="player-list"></div>
+          </section>
+          <section class="panel-section credits">
+            Terrain: <a href="https://www.icarusintel.com/" target="_blank" rel="noopener noreferrer">Icarus Intel</a> · ICARUS / RocketWerkz
           </section>
         </aside>
 
         <div class="coord-readout">
           <span id="coordReadout">x: -- y: --</span>
-          <span id="appVersion" class="app-version">v1.0.1</span>
+          <span id="appVersion" class="app-version">v1.1.0</span>
         </div>
         <div id="mapTooltip" class="map-tooltip"></div>
       </section>
     </main>
-    <script src="app.js"></script>
+    <script src="app.js?v=1.1.0"></script>
   </body>
 </html>

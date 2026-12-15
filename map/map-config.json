@@ -1,7 +1,5 @@
 {
-  "mode": "snapshot",
-  "dataUrl": "live-map.json",
-  "pollIntervalMs": 5000,
-  "mapImageUrl": "",
-  "tileBaseUrl": "tiles/olympus"
+  "catalogUrl": "feeds/prospects.json",
+  "pollIntervalMs": 30000,
+  "staleAfterMs": 180000
 }

@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.0.1";
+  const APP_VERSION = "1.1.0";
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
 
@@ -7,9 +7,11 @@
     config: { mode: "snapshot", dataUrl: "live-map.json", pollIntervalMs: 5000, mapImageUrl: "", tileBaseUrl: "" },
     data: null,
     filters: new Set(),
+    knownFilters: new Set(),
     view: { scale: 0.7, x: 0, y: 0 },
     pointer: null,
     hover: null,
+    terrainError: "",
     mapImage: null,
     mapImageUrl: "",
     tileManifest: null,
@@ -17,11 +19,18 @@
     tilesLoaded: false,
     tileBaseUrl: "",
     lastFetch: null,
-    filtersInitialized: false
+    filtersInitialized: false,
+    catalog: null,
+    selected: null,
+    generation: 0,
+    timer: null,
+    controller: null
   };
 
   const els = {
     prospectName: document.getElementById("prospectName"),
+    prospectSelect: document.getElementById("prospectSelect"),
+    prospectNote: document.getElementById("prospectNote"),
     appVersion: document.getElementById("appVersion"),
     connectionDot: document.getElementById("connectionDot"),
     connectionText: document.getElementById("connectionText"),
@@ -68,15 +77,12 @@
     "oil geyser": "#b98a1a"
   };
 
-  const olympusGrid = {
-    originX: -403915,
-    originY: -402703,
-    tileWidth: 50496,
-    tileHeight: 50348,
-    cols: 16,
-    rows: 16,
-    mapSize: 4096
-  };
+  function currentGrid() {
+    const map = mapDimensions();
+    return { cols: map.cols || 16, rows: map.rows || 16, mapSize: map.width,
+      bounds: map.bounds || { min_x: -403200, max_x: 403200, min_y: -403200, max_y: 403200 } };
+  }
+
 
   if (els.appVersion) els.appVersion.textContent = "v" + APP_VERSION;
 
@@ -100,113 +106,183 @@
     return { x: (point.x - state.view.x) / state.view.scale, y: (point.y - state.view.y) / state.view.scale };
   }
 
-  function mapToOlympus(point) {
-    const xRatio = point.x / olympusGrid.mapSize;
-    const yRatio = point.y / olympusGrid.mapSize;
+  function mapToCoordinates(point) {
+    const grid = currentGrid();
+    const xRatio = point.x / mapDimensions().width;
+    const yRatio = point.y / mapDimensions().height;
     return {
-      worldX: olympusGrid.originX + xRatio * olympusGrid.tileWidth * olympusGrid.cols,
-      worldY: olympusGrid.originY + yRatio * olympusGrid.tileHeight * olympusGrid.rows,
+      worldX: grid.bounds.min_x + xRatio * (grid.bounds.max_x - grid.bounds.min_x),
+      worldY: grid.bounds.min_y + yRatio * (grid.bounds.max_y - grid.bounds.min_y),
       grid: gridCell(point.x, point.y)
     };
   }
 
   function gridCell(x, y) {
-    const col = Math.max(0, Math.min(olympusGrid.cols - 1, Math.floor((x / olympusGrid.mapSize) * olympusGrid.cols)));
-    const row = Math.max(0, Math.min(olympusGrid.rows - 1, Math.floor((y / olympusGrid.mapSize) * olympusGrid.rows)));
+    const grid = currentGrid();
+    const col = Math.max(0, Math.min(grid.cols - 1, Math.floor((x / mapDimensions().width) * grid.cols)));
+    const row = Math.max(0, Math.min(grid.rows - 1, Math.floor((y / mapDimensions().height) * grid.rows)));
     return String.fromCharCode(65 + col) + (row + 1);
   }
 
   function formatGrid(point) {
-    return point.grid || mapToOlympus(point).grid;
+    return point.grid || mapToCoordinates(point).grid;
   }
 
   function formatWorld(point) {
-    const world = point.worldX === undefined || point.worldY === undefined ? mapToOlympus(point) : point;
+    const world = point.worldX === undefined || point.worldY === undefined ? mapToCoordinates(point) : point;
     return Math.round(world.worldX) + ", " + Math.round(world.worldY);
   }
 
   function fitMap() {
     const map = mapDimensions();
-    const panelReserve = window.innerWidth > 760 ? 380 : 0;
-    const availableWidth = Math.max(320, window.innerWidth - panelReserve);
-    const availableHeight = Math.max(320, window.innerHeight - 40);
-    state.view.scale = Math.min(availableWidth / map.width, availableHeight / map.height) * 0.92;
-    state.view.x = (availableWidth - map.width * state.view.scale) / 2 + 70;
-    state.view.y = (window.innerHeight - map.height * state.view.scale) / 2 + 30;
+    const mobile = window.innerWidth <= 760;
+    const left = mobile ? 16 : 86;
+    const top = mobile ? 132 : 104;
+    const right = mobile ? 16 : 372;
+    const bottom = mobile ? canvas.clientHeight * 0.42 + 32 : 16;
+    const availableWidth = Math.max(100, canvas.clientWidth - left - right);
+    const availableHeight = Math.max(100, canvas.clientHeight - top - bottom);
+    state.view.scale = Math.min(availableWidth / map.width, availableHeight / map.height) * 0.95;
+    state.view.x = left + (availableWidth - map.width * state.view.scale) / 2;
+    state.view.y = top + (availableHeight - map.height * state.view.scale) / 2;
     draw();
   }
 
   async function loadConfig() {
-    try {
-      const response = await fetch("map-config.json", { cache: "no-store" });
-      if (response.ok) state.config = Object.assign(state.config, await response.json());
-    } catch (error) {
-      console.warn("Using default map config", error);
+    const response = await fetch("map-config.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Map configuration unavailable");
+    state.config = Object.assign(state.config, await response.json());
+    if (state.config.catalogUrl) {
+      await refreshCatalog();
+      const requested = new URLSearchParams(location.search).get("prospect");
+      await selectProspect(requested || state.catalog.activeProspect);
+    } else {
+      // Existing single-feed installations remain supported.
+      state.config.mode = normalizeMode(state.config.mode);
+      state.selected = Object.assign({ id: "default", label: "Prospect" }, state.config);
+      await loadTerrain(state.selected, state.generation);
+      await fetchMap();
     }
-    state.config.mode = normalizeMode(state.config.mode);
-    loadMapImage(state.config.mapImageUrl);
-    loadTiles(state.config.tileBaseUrl);
   }
 
   function normalizeMode(mode) {
     return String(mode || "snapshot").toLowerCase() === "live" ? "live" : "snapshot";
   }
 
-  function loadMapImage(url) {
-    if (!url || url === state.mapImageUrl) return;
-    const image = new Image();
-    image.onload = function () {
-      state.mapImage = image;
-      state.mapImageUrl = url;
-      draw();
-    };
-    image.src = url;
+  async function refreshCatalog() {
+    const response = await fetch(state.config.catalogUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("Prospect list unavailable");
+    const catalog = await response.json();
+    if (!Array.isArray(catalog.prospects) || !catalog.prospects.length) throw new Error("No prospects published");
+    state.catalog = catalog;
+    els.prospectSelect.replaceChildren();
+    catalog.prospects.forEach(function (prospect) {
+      const option = document.createElement("option");
+      option.value = prospect.id;
+      option.textContent = prospect.label + (prospect.id === catalog.activeProspect ? " · Current" : " · Snapshot");
+      els.prospectSelect.appendChild(option);
+    });
+    if (state.selected) els.prospectSelect.value = state.selected.id;
   }
 
-  async function loadTiles(baseUrl) {
-    if (!baseUrl || baseUrl === state.tileBaseUrl) return;
-    state.tileBaseUrl = baseUrl.replace(/\/$/, "");
+  async function selectProspect(id) {
+    const prospect = state.catalog.prospects.find(function (item) { return item.id === id; }) ||
+      state.catalog.prospects.find(function (item) { return item.id === state.catalog.activeProspect; }) || state.catalog.prospects[0];
+    state.generation += 1;
+    const generation = state.generation;
+    if (state.controller) state.controller.abort();
+    state.selected = Object.assign({}, prospect, { mode: prospect.id === state.catalog.activeProspect ? "live" : "snapshot" });
+    state.data = null;
+    state.hover = null;
+    state.filters.clear();
+    state.knownFilters.clear();
+    state.filtersInitialized = false;
+    state.terrainError = "";
+    state.mapImage = null;
+    state.tileManifest = null;
+    state.tiles = [];
     state.tilesLoaded = false;
-    try {
-      const response = await fetch(state.tileBaseUrl + "/manifest.json", { cache: "force-cache" });
-      if (!response.ok) throw new Error("Tile manifest returned " + response.status);
-      state.tileManifest = await response.json();
-      let loaded = 0;
-      const total = state.tileManifest.tiles.flat().length;
-      state.tiles = state.tileManifest.tiles.map(function (row) {
-        return row.map(function (filename) {
-          const image = new Image();
-          image.onload = image.onerror = function () {
-            loaded += 1;
-            if (loaded >= total) {
-              state.tilesLoaded = true;
-              draw();
-            }
-          };
-          image.src = state.tileBaseUrl + "/" + filename;
-          return image;
-        });
-      });
-    } catch (error) {
-      console.warn("Map tiles unavailable", error);
+    hideTooltip();
+    els.prospectSelect.value = prospect.id;
+    els.prospectName.textContent = prospect.label;
+    els.playerList.replaceChildren();
+    els.layerList.replaceChildren();
+    setStatus(false, "Loading prospect…");
+    const url = new URL(location.href);
+    url.searchParams.set("prospect", prospect.id);
+    history.replaceState(null, "", url);
+    draw();
+    await Promise.all([loadTerrain(prospect, generation), fetchMap()]);
+  }
+
+  async function loadTerrain(prospect, generation) {
+    if (prospect.tileBaseUrl) {
+      try {
+        const response = await fetch(prospect.tileBaseUrl + "/manifest.json", { cache: "force-cache" });
+        if (!response.ok) throw new Error("Terrain unavailable");
+        const manifest = await response.json();
+        const tiles = await Promise.all(manifest.tiles.map(function (row) {
+          return Promise.all(row.map(function (filename) {
+            return new Promise(function (resolve, reject) {
+              const image = new Image();
+              image.onload = function () { resolve(image); };
+              image.onerror = function () { reject(new Error("Terrain tile unavailable")); };
+              image.src = prospect.tileBaseUrl + "/" + filename;
+            });
+          }));
+        }));
+        if (generation !== state.generation) return;
+        state.tileManifest = manifest;
+        state.tiles = tiles;
+        state.tilesLoaded = true;
+        draw();
+      } catch (error) {
+        if (generation === state.generation) {
+          state.terrainError = " Terrain unavailable. Markers remain available on the coordinate grid.";
+          els.prospectNote.textContent += state.terrainError;
+        }
+      }
+    } else if (prospect.mapImageUrl) {
+      const image = new Image();
+      image.onload = function () { if (generation === state.generation) { state.mapImage = image; draw(); } };
+      image.src = prospect.mapImageUrl;
     }
   }
 
   async function fetchMap() {
+    if (!state.selected) return;
+    const generation = state.generation;
+    const controller = new AbortController();
+    state.controller = controller;
     try {
-      const response = await fetch(state.config.dataUrl, { cache: "no-store" });
+      const response = await fetch(state.selected.dataUrl, { cache: "no-store", signal: controller.signal });
       if (!response.ok) throw new Error("Map feed returned " + response.status);
+      const data = await response.json();
+      if (generation !== state.generation) return;
+      if (state.selected.mapId && (!data.map || data.map.id !== state.selected.mapId)) throw new Error("Feed terrain does not match this prospect");
       const firstLoad = !state.data;
-      state.data = await response.json();
+      state.data = data;
       state.lastFetch = new Date();
-      setStatus(true, feedUpdatedText());
+      updateFreshness();
       updateHud();
       buildLegend();
       if (firstLoad) fitMap();
       draw();
     } catch (error) {
-      setStatus(false, error.message);
+      if (generation === state.generation && error.name !== "AbortError") setStatus(false, error.message + (state.data ? " · showing last successful save" : ""));
     }
+  }
+
+  function updateFreshness() {
+    if (!state.data) return;
+    const date = new Date(state.data.updatedAt);
+    const stale = state.selected.mode === "live" && (!Number.isFinite(date.getTime()) || Date.now() - date.getTime() > (state.config.staleAfterMs || 180000));
+    setStatus(!stale, feedUpdatedText());
+    if (stale) els.connectionText.textContent = "Save is old";
+    els.prospectNote.textContent = state.selected.mode === "live"
+      ? "Refreshes automatically. Player markers show positions at the last save, not confirmed online status."
+      : "Archived prospect snapshot. Player markers show positions recorded in this save.";
+    els.prospectNote.textContent += state.terrainError;
   }
 
   function setStatus(online, message) {
@@ -216,13 +292,13 @@
   }
 
   function statusLabel() {
-    return state.config.mode === "live" ? "Live Feed" : "Snapshot";
+    return state.selected && state.selected.mode === "live" ? "Auto refresh" : "Snapshot";
   }
 
   function feedUpdatedText() {
     const updatedAt = state.data && state.data.updatedAt ? new Date(state.data.updatedAt) : state.lastFetch;
     if (!updatedAt || Number.isNaN(updatedAt.getTime())) return "Loaded";
-    return "Updated " + updatedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    return "Saved " + updatedAt.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
   }
 
   function filterKey(group, value) {
@@ -232,10 +308,10 @@
   function buildLegend() {
     if (!state.data) return;
     const desired = legendItems();
-    if (!state.filtersInitialized) {
-      desired.forEach(function (item) { state.filters.add(item.key); });
-      state.filtersInitialized = true;
-    }
+    desired.forEach(function (item) {
+      if (!state.knownFilters.has(item.key)) state.filters.add(item.key);
+      state.knownFilters.add(item.key);
+    });
     els.layerList.innerHTML = "";
     addLegendGroup("Core", desired.filter(function (item) { return item.group === "core"; }));
     addLegendGroup("Deep Ore Deposits", desired.filter(function (item) { return item.group === "deepOreSites"; }));
@@ -317,7 +393,7 @@
         '<article class="player">',
         '<span class="player-color" style="background:' + escapeAttr(player.color || markerPalette.player) + '"></span>',
         "<div><strong>" + escapeHtml(player.name || "Player") + "</strong><span>" + escapeHtml(formatGrid(player)) + "</span></div>",
-        '<span class="health">' + Math.round(player.health || 0) + "%</span>",
+        '<span class="health">' + (Number.isFinite(player.health) ? Math.round(player.health) + "%" : "—") + "</span>",
         "</article>"
       ].join("");
     }).join("");
@@ -390,14 +466,15 @@
   }
 
   function drawGrid(origin, width, height) {
-    const cellW = width / 16;
-    const cellH = height / 16;
+    const grid = currentGrid();
+    const cellW = width / grid.cols;
+    const cellH = height / grid.rows;
     ctx.strokeStyle = state.tilesLoaded ? "rgba(255,255,255,0.16)" : "rgba(238,244,232,0.14)";
     ctx.lineWidth = 1;
     ctx.fillStyle = state.tilesLoaded ? "rgba(255,255,255,0.72)" : "rgba(238,244,232,0.48)";
     ctx.font = "11px ui-monospace, Consolas, monospace";
     ctx.textAlign = "center";
-    for (let i = 0; i <= 16; i += 1) {
+    for (let i = 0; i <= grid.cols; i += 1) {
       const x = origin.x + i * cellW;
       const y = origin.y + i * cellH;
       ctx.beginPath();
@@ -408,7 +485,7 @@
       ctx.moveTo(origin.x, y);
       ctx.lineTo(origin.x + width, y);
       ctx.stroke();
-      if (i < 16) {
+      if (i < grid.cols) {
         ctx.fillText(String.fromCharCode(65 + i), origin.x + (i + 0.5) * cellW, origin.y - 8);
         ctx.fillText(String(i + 1), origin.x - 16, origin.y + (i + 0.5) * cellH + 3);
       }
@@ -661,7 +738,7 @@
     const rect = canvas.getBoundingClientRect();
     const local = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     const world = screenToWorld(local);
-    const olympus = mapToOlympus(world);
+    const olympus = mapToCoordinates(world);
     els.coordReadout.textContent = olympus.grid + " | x: " + Math.round(olympus.worldX) + " y: " + Math.round(olympus.worldY);
     if (state.pointer && state.pointer.id === event.pointerId) {
       state.view.x += event.clientX - state.pointer.x;
@@ -731,13 +808,23 @@
     draw();
   });
 
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", function () { resize(); fitMap(); });
 
+  els.prospectSelect.addEventListener("change", function () { selectProspect(els.prospectSelect.value); });
+  resize();
   loadConfig().then(function () {
-    resize();
-    fetchMap();
-    if (state.config.mode === "live") {
-      window.setInterval(fetchMap, Math.max(1000, state.config.pollIntervalMs));
+    // Serial polling avoids overlapping requests and discards old-prospect responses.
+    async function poll() {
+      try {
+        if (state.config.catalogUrl) {
+          await refreshCatalog();
+          const current = state.catalog.prospects.find(function (item) { return item.id === state.selected.id; });
+          if (current) state.selected = Object.assign({}, current, { mode: current.id === state.catalog.activeProspect ? "live" : "snapshot" });
+        }
+        await fetchMap();
+      } catch (error) { setStatus(false, error.message); }
+      state.timer = window.setTimeout(poll, Math.max(5000, state.config.pollIntervalMs || 30000));
     }
-  });
+    state.timer = window.setTimeout(poll, Math.max(5000, state.config.pollIntervalMs || 30000));
+  }).catch(function (error) { setStatus(false, error.message); });
 })();

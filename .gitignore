@@ -2,3 +2,6 @@ __pycache__
 *.pyc
 map/live-map.json
 *.backup-*.json
+.env
+.private/
+map/feeds/
