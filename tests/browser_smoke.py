@@ -19,6 +19,13 @@ async def check(args):
         await page.wait_for_function("document.getElementById('prospectName').textContent === 'Elysium Try'")
         await page.wait_for_function("document.getElementById('connectionText').textContent !== 'Offline'")
         assert "Saved " in await page.locator("#lastUpdated").inner_text()
+        loaded_icons = await page.evaluate("window.IcarusIcons.ready")
+        assert loaded_icons == 21, f"Only {loaded_icons}/21 game icons loaded"
+        assert await page.evaluate("""() => ['Coal', 'Iron', 'Aluminium', 'Exotic_Raw_Uranium', 'Super_Cooled_Ice', 'Silicon'].every(
+            type => window.IcarusIcons.resource(type, true, false).authentic)""")
+        assert not await page.evaluate("window.IcarusIcons.resource('Unknown future ore', true, false).authentic")
+        assert await page.locator("#layerList .resource-icon").count() > 10
+        await page.wait_for_function("Array.from(document.querySelectorAll('#layerList .resource-icon')).every(image => image.complete && image.naturalWidth > 0)")
         output = Path(args.screenshots)
         output.mkdir(parents=True, exist_ok=True)
         await page.wait_for_timeout(1000)
@@ -48,7 +55,7 @@ async def check(args):
         await page.wait_for_timeout(200)
         await page.screenshot(path=str(output / "elysium-mobile.png"))
         assert not errors, errors
-        print("Browser checks passed: prospect selection, save dates, delayed-response switching, mobile; no JS errors")
+        print("Browser checks passed: 21 authentic game icons, fallback, prospect selection, save dates, delayed-response switching, mobile; no JS errors")
         await browser.close()
 
 

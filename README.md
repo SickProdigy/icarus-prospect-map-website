@@ -1,6 +1,6 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.1.0`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.1.1`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
 Visitors can choose **Elysium Try** or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=elysium` or `?prospect=olympus`. The current prospect opens by default; choosing the archive never replaces the current server's save.
 
@@ -55,6 +55,14 @@ No player-free maintenance window is required to attempt exports. New positions 
 
 Public feeds omit source filesystem paths, account IDs and character-slot identifiers. Both terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
 
+## Resource and map icons
+
+Resource markers use the original transparent ICARUS item artwork. All 18 supported minerals/resource types are served locally from `map/icons/resources/`; caves, structures and dropships use game map symbols under `map/icons/map/`. The source URLs are pinned to extraction commits, with SHA256 hashes and dimensions recorded in `map/icons/manifest.json`. Artwork remains © RocketWerkz; the community extraction sources are credited there.
+
+The map, layer list and hover details share the same cached icon badges. Notched frames distinguish deep deposits, white rims identify cave sites, and round frames identify ordinary resource nodes. Markers scale with map zoom and enlarge on hover. Transparent margins are cropped only in the renderer; the checked-in game PNGs remain unchanged. Unavailable/unknown artwork falls back to a labelled badge.
+
+`map/icons.js` owns resource aliases, icon loading and badge generation. Add any future resource asset and alias there, retain its provenance in the manifest, and verify both the map and legend. Serve icons before deploying a page that references them. This is a static website change; the exporter/publisher image does not need rebuilding for artwork changes.
+
 ## Local preview and checks
 
 Generate feeds from explicit saves:
@@ -69,6 +77,7 @@ python3 tools/export_prospect_map.py --source "/path/SG-Olympus.json" --output m
 ```sh
 python3 -m http.server 4173
 python3 -m unittest discover -s tests -v
+node --check map/icons.js
 node --check map/app.js
 ```
 

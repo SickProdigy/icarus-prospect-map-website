@@ -508,3 +508,8 @@ h2 {
 .credits { color: var(--muted); font-size: 11px; }
 .status-strip { flex-wrap: wrap; white-space: normal; }
 #lastUpdated { font-variant-numeric: tabular-nums; }
+
+.resource-icon { flex: 0 0 26px; object-fit: contain; }
+.marker-guide { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0 0 10px; }
+.tooltip-resource-icon { float: left; margin: 0 9px 5px 0; }
+.map-tooltip { min-height: 62px; }

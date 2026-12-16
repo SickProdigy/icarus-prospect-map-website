@@ -8,3 +8,5 @@
 - Unknown player positions must be omitted, never invented at the centre. Unknown terrain keys must fail closed; verify coordinate bounds and matching terrain before adding another map.
 - Read game saves and settings only through read-only mounts. A stable-copy or decoding failure must retain the last good published snapshot. Never restart the game server or modify its saves merely to update the website.
 - The nearest Compose `.env` and `.private/publisher.json` contain the actual engine bind paths. These are server-local files shared with Windows, not a separate checkout or remote Samba mount.
+
+- Resource/map sprites are original ICARUS PNGs served locally under `map/icons/`; their pinned extraction sources and hashes are in `manifest.json`. `map/icons.js` shares cached badges between canvas, legend and tooltips. Preserve aliases such as Silicon→Silica, Exotic_Raw_Uranium→Uranium and Super_Cooled_Ice; verify all published resource types have artwork. Deep notches, cave rims and round node frames carry distinct meanings. Artwork-only changes deploy static files and do not require a publisher rebuild.

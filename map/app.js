@@ -1,5 +1,6 @@
 (function () {
-  const APP_VERSION = "1.1.0";
+  const APP_VERSION = "1.1.1";
+  const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
 
@@ -327,15 +328,15 @@
     const otherCounts = summary.otherMarkers || {};
     const items = [
       { group: "core", key: filterKey("core", "players"), label: "Players", count: (data.players || []).length, color: markerPalette.player, shape: "circle" },
-      { group: "core", key: filterKey("core", "bases"), label: "Structures", count: (data.bases || []).length, color: markerPalette.base, shape: "square" },
-      { group: "core", key: filterKey("core", "drops"), label: "Drop Ships", count: (data.drops || []).length, color: markerPalette.drop, shape: "diamond" },
-      { group: "core", key: filterKey("core", "caves"), label: "Caves", count: (data.caves || []).length, color: markerPalette.cave, shape: "triangle" }
+      { group: "core", key: filterKey("core", "bases"), label: "Structures", mapSymbol: "base", count: (data.bases || []).length, color: markerPalette.base, shape: "square" },
+      { group: "core", key: filterKey("core", "drops"), label: "Drop Ships", mapSymbol: "drop", count: (data.drops || []).length, color: markerPalette.drop, shape: "diamond" },
+      { group: "core", key: filterKey("core", "caves"), label: "Caves", mapSymbol: "cave", count: (data.caves || []).length, color: markerPalette.cave, shape: "triangle" }
     ];
     Object.keys(deepOreSiteCounts).sort().forEach(function (ore) {
-      items.push({ group: "deepOreSites", key: filterKey("deepOreSites", ore), label: ore, count: deepOreSiteCounts[ore], color: oreColor(ore), shape: "diamond" });
+      items.push({ group: "deepOreSites", key: filterKey("deepOreSites", ore), label: icons.resourceLabel(ore), resource: ore, deep: true, count: deepOreSiteCounts[ore], color: oreColor(ore), shape: "diamond" });
     });
     Object.keys(oreCounts).sort().forEach(function (ore) {
-      items.push({ group: "ore", key: filterKey("ore", ore), label: ore, count: oreCounts[ore], color: oreColor(ore), shape: "circle" });
+      items.push({ group: "ore", key: filterKey("ore", ore), label: icons.resourceLabel(ore), resource: ore, deep: false, count: oreCounts[ore], color: oreColor(ore), shape: "circle" });
     });
     Object.keys(otherCounts).sort().forEach(function (name) {
       items.push({ group: "other", key: filterKey("other", name), label: name, count: otherCounts[name], color: markerPalette[name.toLowerCase()] || "#d9a1ff", shape: "diamond" });
@@ -361,7 +362,7 @@
       label.className = "toggle";
       label.innerHTML = [
         "<span>",
-        '<i class="swatch ' + escapeAttr(item.shape) + '" style="background:' + escapeAttr(item.color) + ';--swatch:' + escapeAttr(item.color) + '"></i>',
+        legendSymbol(item),
         "<span>" + escapeHtml(item.label) + "</span>",
         "</span>",
         '<span class="layer-count">' + item.count + "</span>",
@@ -370,6 +371,22 @@
       group.appendChild(label);
     });
     els.layerList.appendChild(group);
+  }
+
+  function legendSymbol(item) {
+    const badge = item.resource ? icons.resource(item.resource, item.deep, false) : item.mapSymbol ? icons.core(item.mapSymbol) : null;
+    return badge ? '<img class="resource-icon" src="' + badge.url + '" alt="" width="26" height="26">'
+      : '<i class="swatch ' + escapeAttr(item.shape) + '" style="background:' + escapeAttr(item.color) + ';--swatch:' + escapeAttr(item.color) + '"></i>';
+  }
+
+  function resourceMarkerSize(active) {
+    return active ? 30 : Math.max(14, Math.min(24, 18 + (state.view.scale - 0.12) * 20));
+  }
+
+  function drawBadge(point, badge, size) {
+    const screen = worldToScreen(point);
+    if (screen.x < -size || screen.x > canvas.clientWidth + size || screen.y < -size || screen.y > canvas.clientHeight + size) return;
+    ctx.drawImage(badge.canvas, screen.x - size / 2, screen.y - size / 2, size, size);
   }
 
   function updateHud() {
@@ -496,7 +513,7 @@
   function drawResources() {
     (state.data.resources || []).forEach(function (resource) {
       if (!state.filters.has(filterKey("ore", resource.type))) return;
-      drawMarker(resource, oreColor(resource.type), state.hover && state.hover.item === resource ? 7 : 4.5, "circle");
+      drawBadge(resource, icons.resource(resource.type, false, false), resourceMarkerSize(state.hover && state.hover.item === resource));
     });
   }
 
@@ -510,14 +527,14 @@
   function drawCaves() {
     if (!state.filters.has(filterKey("core", "caves"))) return;
     (state.data.caves || []).forEach(function (cave) {
-      drawMarker(cave, markerPalette.cave, 7, "triangle");
+      drawBadge(cave, icons.core("cave"), resourceMarkerSize(state.hover && state.hover.item === cave));
     });
   }
 
   function drawDrops() {
     if (!state.filters.has(filterKey("core", "drops"))) return;
     (state.data.drops || []).forEach(function (drop) {
-      drawMarker(drop, markerPalette.drop, 7, "diamond");
+      drawBadge(drop, icons.core("drop"), resourceMarkerSize(state.hover && state.hover.item === drop));
       if (state.view.scale > 0.42) drawLabel(worldToScreen(drop), "Drop Ship");
     });
   }
@@ -532,7 +549,7 @@
   function drawBases() {
     if (!state.filters.has(filterKey("core", "bases"))) return;
     (state.data.bases || []).forEach(function (base) {
-      drawMarker(base, markerPalette.base, 6, "square");
+      drawBadge(base, icons.core("base"), resourceMarkerSize(state.hover && state.hover.item === base));
     });
   }
 
@@ -584,24 +601,7 @@
   }
 
   function drawDeepOreMarker(point, active) {
-    const screen = worldToScreen(point);
-    const radius = active ? 8 : 5.5;
-    if (screen.x < -30 || screen.x > canvas.clientWidth + 30 || screen.y < -30 || screen.y > canvas.clientHeight + 30) return;
-    ctx.save();
-    ctx.fillStyle = oreColor(point.type);
-    ctx.strokeStyle = point.kind === "Cave" ? "#ffffff" : "rgba(0,0,0,0.72)";
-    ctx.lineWidth = point.kind === "Cave" ? 2.2 : 1.6;
-    ctx.beginPath();
-    ctx.moveTo(screen.x, screen.y - radius);
-    ctx.lineTo(screen.x + radius, screen.y);
-    ctx.lineTo(screen.x, screen.y + radius);
-    ctx.lineTo(screen.x - radius, screen.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "rgba(8,13,12,0.72)";
-    ctx.fillRect(screen.x - 2, screen.y - radius - 2, 4, radius * 2 + 4);
-    ctx.restore();
+    drawBadge(point, icons.resource(point.type, true, point.kind === "Cave"), resourceMarkerSize(active) + 2);
   }
 
   function drawHover() {
@@ -610,7 +610,7 @@
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(screen.x, screen.y, 12, 0, Math.PI * 2);
+    ctx.arc(screen.x, screen.y, state.hover.item.type ? 19 : 17, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -643,8 +643,8 @@
     addHoverCandidates(candidates, state.data.bases || [], "Base", filterKey("core", "bases"));
     addHoverCandidates(candidates, state.data.drops || [], "Drop Ship", filterKey("core", "drops"));
     addHoverCandidates(candidates, state.data.caves || [], "Cave", filterKey("core", "caves"));
-    (state.data.resources || []).forEach(function (item) { addHoverPoint(candidates, item, item.type || "Ore", filterKey("ore", item.type)); });
-    getDeepOreSites(state.data).forEach(function (item) { addHoverPoint(candidates, item, (item.type || "Unknown") + " Deep Ore Deposit", filterKey("deepOreSites", item.type)); });
+    (state.data.resources || []).forEach(function (item) { addHoverPoint(candidates, item, icons.resourceLabel(item.type || "Ore"), filterKey("ore", item.type)); });
+    getDeepOreSites(state.data).forEach(function (item) { addHoverPoint(candidates, item, icons.resourceLabel(item.type || "Unknown") + " Deep Ore Deposit", filterKey("deepOreSites", item.type)); });
     (state.data.other || []).forEach(function (item) { addHoverPoint(candidates, item, item.name || "Marker", filterKey("other", item.name)); });
     return candidates.reduce(function (best, candidate) {
       const screen = worldToScreen(candidate.item);
@@ -674,8 +674,11 @@
   function showTooltip(hover, pageX, pageY) {
     const details = [];
     if (hover.item.kind) details.push("Kind: " + escapeHtml(hover.item.kind));
-    if (hover.item.rawClass) details.push("Class: " + escapeHtml(hover.item.rawClass));
+
+    const deep = getDeepOreSites(state.data).includes(hover.item);
+    const badge = hover.item.type ? icons.resource(hover.item.type, deep, hover.item.kind === "Cave") : null;
     els.tooltip.innerHTML = [
+      badge ? '<img class="tooltip-resource-icon" src="' + badge.url + '" alt="" width="44" height="44">' : "",
       "<strong>" + escapeHtml(hover.label) + "</strong>",
       "Grid: " + escapeHtml(formatGrid(hover.item)),
       "<br>World: " + escapeHtml(formatWorld(hover.item)),
@@ -811,6 +814,7 @@
   window.addEventListener("resize", function () { resize(); fitMap(); });
 
   els.prospectSelect.addEventListener("change", function () { selectProspect(els.prospectSelect.value); });
+  icons.ready.then(function () { buildLegend(); draw(); });
   resize();
   loadConfig().then(function () {
     // Serial polling avoids overlapping requests and discards old-prospect responses.

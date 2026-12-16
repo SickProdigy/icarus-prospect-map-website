@@ -1,0 +1,156 @@
+{
+  "copyright": "ICARUS game artwork \u00a9 RocketWerkz. Unofficial community fan project.",
+  "sources": [
+    "https://github.com/jampick/icarus-toolkit",
+    "https://github.com/AgentKush/Icarus-Save-file-Toolkit"
+  ],
+  "assets": [
+    {
+      "file": "resources/aluminium.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Bauxite.png",
+      "sha256": "3cd1a5fc121ef742701037643b8a21a908ab419c24b9ed835ea32e4a2669fe24",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/coal.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Coal.png",
+      "sha256": "5649a0759e44dd2c745f850f53a2d44c99d53f471436c6d4e0c3ef177511742e",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/copper.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Copper.png",
+      "sha256": "286ac4acf30a398847b08ce2a292b199c6002cacd92054fceaaa93f07eab2e9a",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/exotic.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/T_ITEM_Ore_Exotic_WithIcon.png",
+      "sha256": "24bb9da46749ee549c9846fdca7e6447d70c4bb3fbc23cb1b49f7b9fa0b95a78",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/gold.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Gold.png",
+      "sha256": "8040a4056d5709c461ffe7a34b62996fc931e60e808a7cfa5608c2dcd51872fc",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/iron.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Metal.png",
+      "sha256": "6a84da3a379fabaefd4651b914b7896bd2d8663fd976703e05a60881e132e1f2",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/limestone.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Limestone.png",
+      "sha256": "6962b12d45addd5c33e742b99d66a839e57e941625fcc3aeea534fa5ac39207e",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/obsidian.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Obsidian.png",
+      "sha256": "8c843b915850b7caee490359b227dd4c9a7e622a332654b12e5c925db3d40ad5",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/oxite.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Oxite.png",
+      "sha256": "51eef3a5dca81f76585815c1ebe61031413aec9153faa00317e36cf72227fae0",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/platinum.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Platinum.png",
+      "sha256": "dc9e1eb7bc8a0d68046e630630f3687df70c67209e0788128c8742dd2f64e3bc",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/salt.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_SaltBag.png",
+      "sha256": "ea6d6f6dc79bbf025ad8085cb81a46f6a86fbc00b46ae60404dc9a3d3298df84",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/scoria.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/T_ITEM_Scoria.png",
+      "sha256": "92eac194a56d9674e82e2a2ddcd8e9414fc7e90c6403de515828033b9065a0af",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/silica.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Silica.png",
+      "sha256": "c07fe9c425e8249383051e682ea1cdad619428c2c09eb7de27d54b32881eac85",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/stone.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Stone.png",
+      "sha256": "79b1519c8acb2256e2b9d281e32b51b9eb7cc4c83729c202df3dd7e13c1e1173",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/sulfur.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Sulfur.png",
+      "sha256": "8b628deee67ca6a276214b94245907a6e680e59549718a4fbb754223bace38da",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/titanium.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Ore_Titanium.png",
+      "sha256": "0fb1fa718826f52c00490c3e925229e965e5f8eb479c0091fef32bf0bf6a32d0",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/uranium.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/T_ITEM_Uranium_Raw.png",
+      "sha256": "cc1ad45e3a303d63cbe45670fa66a67ab6d31db0f32aff3debf5ca2a9a313dee",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/super-cooled-ice.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Super_Cooled_Ice.png",
+      "sha256": "1c2eb8b56e30e7a2b4c44b36ce1fbf5bf4270dc41e6c9e665afcd506f3ce990c",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "map/cave.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_Icon_Map_Cave.png",
+      "sha256": "d8462c75e15fed0d6d53a42eee3c3a472e1dcc2ed655d04fa27ac21a38805054",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "map/base.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_Icon_Map_Home.png",
+      "sha256": "abde9484655740182924371649ae2cc0bc108aad1c97c1a9ba3ed26ab26e0982",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "map/drop.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_Icon_Map_Dropship_NoBorder.png",
+      "sha256": "faa4d0198a87af60a3829e7fa25c7a1b70ac3b9122c4caa4452240d04fcf969d",
+      "width": 128,
+      "height": 128
+    }
+  ]
+}

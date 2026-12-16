@@ -15,7 +15,7 @@
     <meta name="twitter:description" content="Track an Icarus prospect with an interactive prospect map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
     <link rel="canonical" href="https://icarus.sickgaming.net/map/">
     <title>Sick Gaming Icarus Prospect Map</title>
-    <link rel="stylesheet" href="styles.css?v=1.1.0">
+    <link rel="stylesheet" href="styles.css?v=1.1.1">
   </head>
   <body>
     <main class="app-shell">
@@ -60,6 +60,7 @@
                 <button id="hideAllLayers" type="button">None</button>
               </div>
             </div>
+            <p class="marker-guide">Notched frames: deep deposits · White rim: cave sites · Round frames: ore nodes</p>
             <div id="layerList" class="layer-list"></div>
           </section>
 
@@ -87,17 +88,19 @@
             <div id="playerList" class="player-list"></div>
           </section>
           <section class="panel-section credits">
+            Game icons © RocketWerkz · <a href="icons/manifest.json">Artwork sources</a><br>
             Terrain: <a href="https://www.icarusintel.com/" target="_blank" rel="noopener noreferrer">Icarus Intel</a> · ICARUS / RocketWerkz
           </section>
         </aside>
 
         <div class="coord-readout">
           <span id="coordReadout">x: -- y: --</span>
-          <span id="appVersion" class="app-version">v1.1.0</span>
+          <span id="appVersion" class="app-version">v1.1.1</span>
         </div>
         <div id="mapTooltip" class="map-tooltip"></div>
       </section>
     </main>
-    <script src="app.js?v=1.1.0"></script>
+    <script src="icons.js?v=1.1.1"></script>
+    <script src="app.js?v=1.1.1"></script>
   </body>
 </html>
