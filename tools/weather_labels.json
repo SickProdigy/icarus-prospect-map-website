@@ -1,0 +1,446 @@
+{
+  "Medium_Rain": {
+    "name": "Storm",
+    "tier": 3
+  },
+  "Medium_Snow": {
+    "name": "Medium Snow",
+    "tier": 5
+  },
+  "Medium_Sand": {
+    "name": "Medium Sand",
+    "tier": 4
+  },
+  "Light_Rain_1": {
+    "name": "Rain",
+    "tier": 1
+  },
+  "Heavy_Rain_1": {
+    "name": "Heavy Rain",
+    "tier": 6
+  },
+  "Light_Sand_1": {
+    "name": "Light Sand",
+    "tier": 2
+  },
+  "Heavy_Sand_1": {
+    "name": "Heavy Sand",
+    "tier": 6
+  },
+  "Light_Snow_1": {
+    "name": "Light Snow",
+    "tier": 2
+  },
+  "Heavy_Snow_1": {
+    "name": "Heavy Snow",
+    "tier": 6
+  },
+  "Cosmetic_Rain_1": {
+    "name": "Showers",
+    "tier": null
+  },
+  "Cosmetic_Snow_1": {
+    "name": "Very Light Snow",
+    "tier": null
+  },
+  "Cosmetic_Sand_1": {
+    "name": "Very Light Sand",
+    "tier": null
+  },
+  "Tutorial_Rain_1": {
+    "name": "Medium Rain",
+    "tier": 1
+  },
+  "Medium_Lightning_1": {
+    "name": "Flash Storm",
+    "tier": 4
+  },
+  "Light_Wind_1": {
+    "name": "Winds",
+    "tier": 2
+  },
+  "ThunderStorm_1": {
+    "name": "Thunder Storm",
+    "tier": 5
+  },
+  "Arctic_Wind_1": {
+    "name": "Arctic Winds",
+    "tier": 1
+  },
+  "Arctic_SevereWind_1": {
+    "name": "Severe Arctic Winds",
+    "tier": 5
+  },
+  "Arctic_Snow_1": {
+    "name": "Snow",
+    "tier": 3
+  },
+  "Arctic_SnowStorm_1": {
+    "name": "Snow Storm",
+    "tier": 4
+  },
+  "Arctic_Blizzard_1": {
+    "name": "Blizzard",
+    "tier": 6
+  },
+  "Desert_Wind_1": {
+    "name": "Arid Winds",
+    "tier": 1
+  },
+  "Desert_SevereWind_1": {
+    "name": "Severe Desert Winds",
+    "tier": 5
+  },
+  "Desert_Heatwave_1": {
+    "name": "Heatwave",
+    "tier": 3
+  },
+  "Desert_Shamal_1": {
+    "name": "Shamal",
+    "tier": 5
+  },
+  "T0_Volcanic_Ash": {
+    "name": "Ashen Billows",
+    "tier": null
+  },
+  "T1_Volcanic_Ash": {
+    "name": "Ashen Haze",
+    "tier": 1
+  },
+  "T3_Volcanic_Ash": {
+    "name": "Ashen Smog",
+    "tier": 3
+  },
+  "T5_Volcanic_Ash": {
+    "name": "Ashen Veil",
+    "tier": 5
+  },
+  "T2_Volcanic_Embers": {
+    "name": "Ember Sprinkles",
+    "tier": 2
+  },
+  "T4_Volcanic_Embers": {
+    "name": "Scattered Embers",
+    "tier": 4
+  },
+  "T6_Volcanic_Embers": {
+    "name": "Ember Storm",
+    "tier": 6
+  },
+  "T2_Volcanic_AcidRain": {
+    "name": "Acid Showers",
+    "tier": 2
+  },
+  "T4_Volcanic_AcidRain": {
+    "name": "Acid Rain Storm",
+    "tier": 4
+  },
+  "T6_Volcanic_AcidRain": {
+    "name": "Acid Deluge",
+    "tier": 6
+  },
+  "T1_Volcanic_SulfurReaction": {
+    "name": "Sulfuric Rumbling",
+    "tier": 1
+  },
+  "T4_Volcanic_SulfurReaction": {
+    "name": "Sulfuric Storm",
+    "tier": 3
+  },
+  "T5_Volcanic_SulfurReaction": {
+    "name": "Sulfuric Upheaval",
+    "tier": 5
+  },
+  "T3_Volcanic_Heatwave": {
+    "name": "Volcanic Heatwave",
+    "tier": 3
+  },
+  "T2_Swamp_AcidRain": {
+    "name": "Acid Showers",
+    "tier": 2
+  },
+  "T4_Swamp_AcidRain": {
+    "name": "Acid Rain Storm",
+    "tier": 4
+  },
+  "T6_Swamp_AcidRain": {
+    "name": "Acid Deluge",
+    "tier": 6
+  },
+  "T0_Swamp_Wind": {
+    "name": "Clearing Wind",
+    "tier": null
+  },
+  "T1_Swamp_Wind": {
+    "name": "Swamp Winds",
+    "tier": 1
+  },
+  "T2_Swamp_Wind": {
+    "name": "Swamp Gusts",
+    "tier": 2
+  },
+  "T4_Swamp_Wind": {
+    "name": "Swamp Gales",
+    "tier": 4
+  },
+  "T0_Swamp_AcidFog": {
+    "name": "Light Acid Fog",
+    "tier": null
+  },
+  "T1_Swamp_AcidFog": {
+    "name": "Acid Haze",
+    "tier": 1
+  },
+  "T3_Swamp_AcidFog": {
+    "name": "Acid Smog",
+    "tier": 3
+  },
+  "T5_Swamp_AcidFog": {
+    "name": "Thick Acidic Fog",
+    "tier": 5
+  },
+  "T3_Swamp_ToxicGas": {
+    "name": "Putrid Gasses",
+    "tier": 3
+  },
+  "T5_Swamp_ToxicGas": {
+    "name": "Thick Putrid Gasses",
+    "tier": 5
+  },
+  "T0_Conifer_Hail": {
+    "name": "Scattered Hail",
+    "tier": null
+  },
+  "T2_Conifer_Hail": {
+    "name": "Light Hail",
+    "tier": 2
+  },
+  "T3_Conifer_Hail": {
+    "name": "Hail Peltering",
+    "tier": 3
+  },
+  "T4_Conifer_Hail": {
+    "name": "Hailstorm",
+    "tier": 4
+  },
+  "T0_Arctic_Hail": {
+    "name": "Scattered Hail",
+    "tier": null
+  },
+  "T2_Arctic_Hail": {
+    "name": "Light Hail",
+    "tier": 2
+  },
+  "T3_Arctic_Hail": {
+    "name": "Hail Peltering",
+    "tier": 3
+  },
+  "T4_Arctic_Hail": {
+    "name": "Hailstorm",
+    "tier": 4
+  },
+  "T3_Conifer_Rain": {
+    "name": "Storm",
+    "tier": 3
+  },
+  "T5_Arctic_Snow": {
+    "name": "Medium Snow",
+    "tier": 5
+  },
+  "T5_Conifer_Wind": {
+    "name": "Severe Winds",
+    "tier": 5
+  },
+  "T1_Conifer_Rain": {
+    "name": "Rain",
+    "tier": 1
+  },
+  "T6_Conifer_Rain": {
+    "name": "Heavy Rain",
+    "tier": 6
+  },
+  "T2_Arctic_Snow": {
+    "name": "Light Snow",
+    "tier": 2
+  },
+  "T6_Arctic_Snow": {
+    "name": "Heavy Snow",
+    "tier": 6
+  },
+  "T0_Conifer_Rain": {
+    "name": "Showers",
+    "tier": null
+  },
+  "T0_Arctic_Snow": {
+    "name": "Very Light Snow",
+    "tier": null
+  },
+  "T4_Conifer_Rain": {
+    "name": "Flash Storm",
+    "tier": 4
+  },
+  "T2_Conifer_Wind": {
+    "name": "Winds",
+    "tier": 2
+  },
+  "T5_Conifer_Rain": {
+    "name": "Thunder Storm",
+    "tier": 5
+  },
+  "T1_Arctic_Wind": {
+    "name": "Arctic Winds",
+    "tier": 1
+  },
+  "T5_Arctic_Wind": {
+    "name": "Severe Arctic Winds",
+    "tier": 5
+  },
+  "T3_Arctic_Snow": {
+    "name": "Snow",
+    "tier": 3
+  },
+  "T4_Arctic_Snow": {
+    "name": "Snow Storm",
+    "tier": 4
+  },
+  "T6_Arctic_Wind": {
+    "name": "Blizzard",
+    "tier": 6
+  },
+  "T4_Desert_Sand": {
+    "name": "Medium Sand",
+    "tier": 4
+  },
+  "T2_Desert_Sand": {
+    "name": "Light Sand",
+    "tier": 2
+  },
+  "T6_Desert_Sand": {
+    "name": "Heavy Sand",
+    "tier": 6
+  },
+  "T0_Desert_Sand": {
+    "name": "Very Light Sand",
+    "tier": null
+  },
+  "T1_Desert_Wind": {
+    "name": "Arid Winds",
+    "tier": 1
+  },
+  "T3_Desert_Wind": {
+    "name": "Desert Winds",
+    "tier": 3
+  },
+  "T5_Desert_Wind": {
+    "name": "Severe Desert Winds",
+    "tier": 5
+  },
+  "T3_Desert_Heatwave": {
+    "name": "Heatwave",
+    "tier": 3
+  },
+  "T5_Desert_Sand": {
+    "name": "Shamal",
+    "tier": 5
+  },
+  "T0_Conifer_Hail_Rain": {
+    "name": "Torrential Showers",
+    "tier": null
+  },
+  "T2_Conifer_Hail_Rain": {
+    "name": "Torrential Rainfall",
+    "tier": 2
+  },
+  "T3_Conifer_Hail_Rain": {
+    "name": "Torrential Downpour",
+    "tier": 3
+  },
+  "T4_Conifer_Hail_Rain": {
+    "name": "Torrential Storm",
+    "tier": 4
+  },
+  "T0_Arctic_Hail_Rain": {
+    "name": "Torrential Showers",
+    "tier": null
+  },
+  "T2_Arctic_Hail_Rain": {
+    "name": "Torrential Rainfall",
+    "tier": 2
+  },
+  "T3_Arctic_Hail_Rain": {
+    "name": "Torrential Downpour",
+    "tier": 3
+  },
+  "T4_Arctic_Hail_Rain": {
+    "name": "Torrential Storm",
+    "tier": 4
+  },
+  "T0_Volcanic_VolcWinter": {
+    "name": "Volcanic Cold Snap",
+    "tier": null
+  },
+  "T1_Volcanic_VolcWinter": {
+    "name": "Volcanic Chill",
+    "tier": 1
+  },
+  "T3_Volcanic_VolcWinter": {
+    "name": "Volcanic Frost",
+    "tier": 3
+  },
+  "T5_Volcanic_VolcWinter": {
+    "name": "Volcanic Freeze",
+    "tier": 5
+  },
+  "T1_Volcanic_ColdFront": {
+    "name": "Cool Winds",
+    "tier": 1
+  },
+  "T3_Volcanic_ColdFront": {
+    "name": "Brisk Winds",
+    "tier": 3
+  },
+  "T5_Volcanic_ColdFront": {
+    "name": "Frigid Winds",
+    "tier": 5
+  },
+  "T5_Arctic_Whiteout": {
+    "name": "Whiteout",
+    "tier": 5
+  },
+  "T2_Arctic_Whiteout": {
+    "name": "Snowy Mist",
+    "tier": 2
+  },
+  "T6_Arctic_Whiteout": {
+    "name": "Complete Whiteout",
+    "tier": 6
+  },
+  "T3_Arctic_Whiteout": {
+    "name": "Snowy Fog",
+    "tier": 3
+  },
+  "T4_Arctic_Whiteout": {
+    "name": "Snowy Haze",
+    "tier": 4
+  },
+  "Arctic_Blizzard_Ice_Mammoth": {
+    "name": "Light Blizzard",
+    "tier": 6
+  },
+  "NoWeather": {
+    "name": "No Weather",
+    "tier": null
+  },
+  "DustStorm_WyrmQueen": {
+    "name": "Dust Storm",
+    "tier": 3
+  },
+  "Cosmetic_Radiation": {
+    "name": "Radiation",
+    "tier": null
+  },
+  "T0_Thunderclouds_Forming": {
+    "name": "Thunderclouds Gathering",
+    "tier": null
+  }
+}

@@ -4,14 +4,15 @@
     aluminium: "aluminium", coal: "coal", copper: "copper", exotic: "exotic", gold: "gold", iron: "iron",
     limestone: "limestone", obsidian: "obsidian", oxite: "oxite", platinum: "platinum", salt: "salt",
     scoria: "scoria", silica: "silica", stone: "stone", sulfur: "sulfur", titanium: "titanium",
-    uranium: "uranium", supercooledice: "super-cooled-ice"
+    unidentifiedrock: "unidentified-rock", uranium: "uranium", supercooledice: "super-cooled-ice"
   };
   const aliases = { aluminum: "aluminium", bauxite: "aluminium", metal: "iron", silicon: "silica",
     sulphur: "sulfur", exoticrawuranium: "uranium", ice: "supercooledice" };
   const labels = { supercooledice: "Super-cooled ice", uranium: "Uranium", silica: "Silica" };
+  const animals = ["moa", "chicken", "rooster", "tusker", "raptor", "buffalo", "slinker", "cow", "bull", "arcticmoa", "chew", "dog", "cat", "storca", "tundramonkey"];
   const sprites = new Map();
   const badges = new Map();
-  const coreColors = { cave: "#ffb85b", base: "#62d8a4", drop: "#8ac7ff" };
+  const coreColors = { cave: "#ffb85b", base: "#62d8a4", drop: "#8ac7ff", tame: "#d8b987", landmark: "#e0a3ff" };
 
   function resourceKey(type) {
     const key = String(type || "unknown").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -84,6 +85,10 @@
       const ratio = Math.min(extent / sprite.width, extent / sprite.height);
       const width = sprite.width * ratio, height = sprite.height * ratio;
       ctx.drawImage(sprite.image, sprite.x, sprite.y, sprite.width, sprite.height, -width / 2, -height / 2, width, height);
+    } else if (key.startsWith("animal-")) {
+      ctx.fillStyle = "#d8b987";
+      [[-14, -12], [-5, -20], [6, -20], [15, -11]].forEach(function (point) { ctx.beginPath(); ctx.arc(point[0], point[1], 5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.beginPath(); ctx.ellipse(0, 5, 15, 12, 0, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = "#e5ece7";
       ctx.font = "bold 24px system-ui";
@@ -99,11 +104,17 @@
   const loads = Object.keys(resourceFiles).map(function (key) {
     return loadSprite(key, "icons/resources/" + resourceFiles[key] + ".png");
   });
+  animals.forEach(function (key) { loads.push(loadSprite("animal-" + key, "icons/animals/" + key + ".png")); });
   Object.keys(coreColors).forEach(function (key) { loads.push(loadSprite("core-" + key, "icons/map/" + key + ".png")); });
 
   window.IcarusIcons = {
     resourceKey, resourceLabel,
     resource: function (type, deep, cave) { return makeBadge(resourceKey(type), Boolean(deep), Boolean(cave), null); },
+    tame: function (species) {
+      let key = resourceKey(species);
+      key = { dogb1: "dog", raptordesert: "raptor" }[key] || key;
+      return key === "horse" ? makeBadge("core-tame", false, false, "tame") : makeBadge("animal-" + key, false, false, "tame");
+    },
     core: function (type) { return makeBadge("core-" + type, false, false, type); },
     ready: Promise.allSettled(loads).then(function (results) {
       badges.clear();

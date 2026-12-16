@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.1.2";
+  const APP_VERSION = "1.2.0";
   const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
@@ -40,7 +40,12 @@
     resourceCount: document.getElementById("resourceCount"),
     deepOreCount: document.getElementById("deepOreCount"),
     weather: document.getElementById("weather"),
-    worldTime: document.getElementById("worldTime"),
+    tameCount: document.getElementById("tameCount"),
+    exoticCount: document.getElementById("exoticCount"),
+    uraniumCount: document.getElementById("uraniumCount"),
+    landmarkCount: document.getElementById("landmarkCount"),
+    weatherEvents: document.getElementById("weatherEvents"),
+    hideDepleted: document.getElementById("hideDepleted"),
     structureCount: document.getElementById("structureCount"),
     caveCount: document.getElementById("caveCount"),
     dropCount: document.getElementById("dropCount"),
@@ -84,6 +89,12 @@
       bounds: map.bounds || { min_x: -403200, max_x: 403200, min_y: -403200, max_y: 403200 } };
   }
 
+
+  const mapTools = window.IcarusMapTools({
+    canvas: canvas, getData: function () { return state.data; }, getEntries: allEntries,
+    focus: focusPoint, redraw: draw,
+    reveal: function (entry) { state.filters.add(entry.key); buildLegend(); draw(); }
+  });
 
   if (els.appVersion) els.appVersion.textContent = "v" + APP_VERSION;
 
@@ -198,6 +209,7 @@
     if (state.controller) state.controller.abort();
     state.selected = Object.assign({}, prospect, { mode: prospect.id === state.catalog.activeProspect ? "live" : "snapshot" });
     state.data = null;
+    mapTools.selectProspect(prospect.id);
     state.hover = null;
     state.filters.clear();
     state.knownFilters.clear();
@@ -270,6 +282,7 @@
       state.lastFetch = new Date();
       updateFreshness();
       updateHud();
+      mapTools.refresh();
       buildLegend();
       if (firstLoad) fitMap();
       draw();
@@ -314,37 +327,77 @@
     if (!state.data) return;
     const desired = legendItems();
     desired.forEach(function (item) {
-      if (!state.knownFilters.has(item.key)) state.filters.add(item.key);
+      if (!state.knownFilters.has(item.key) && item.defaultChecked !== false) state.filters.add(item.key);
       state.knownFilters.add(item.key);
     });
     els.layerList.innerHTML = "";
     addLegendGroup("Core", desired.filter(function (item) { return item.group === "core"; }));
-    addLegendGroup("Deep Ore Deposits", desired.filter(function (item) { return item.group === "deepOreSites"; }));
-    addLegendGroup("Ore Nodes", desired.filter(function (item) { return item.group === "ore"; }));
+    addLegendGroup("Deep Deposits", desired.filter(function (item) { return item.group === "deepOreSites"; }));
+    addLegendGroup("Exotics", desired.filter(function (item) { return item.group === "exotics"; }));
+    addLegendGroup("Uranium", desired.filter(function (item) { return item.group === "uranium"; }));
+    addLegendGroup("Saved Rocks", desired.filter(function (item) { return item.group === "ore"; }));
     addLegendGroup("Other Markers", desired.filter(function (item) { return item.group === "other"; }));
   }
 
+  const resourceLayers = [
+    { layer: "resources", group: "ore", title: "Rock" },
+    { layer: "deepOreSites", group: "deepOreSites", title: "Deep deposit" },
+    { layer: "exotics", group: "exotics", title: "Exotic deposit" },
+    { layer: "uranium", group: "uranium", title: "Uranium deposit" }
+  ];
+  const coreLayers = [
+    { layer: "players", title: "Players", color: "#62c8a4" },
+    { layer: "bases", title: "Building groups", icon: "base" },
+    { layer: "drops", title: "Dropships", icon: "drop" },
+    { layer: "caves", title: "Caves", icon: "cave" },
+    { layer: "tames", title: "Tames & mounts", icon: "tame" },
+    { layer: "landmarks", title: "Landmarks & NPCs", icon: "landmark", defaultChecked: false }
+  ];
+
+  function siteVisible(item) { return !els.hideDepleted.checked || !item.depleted; }
+
+  function allEntries() {
+    if (!state.data) return [];
+    const entries = [];
+    coreLayers.forEach(function (definition) {
+      (state.data[definition.layer] || []).forEach(function (item) {
+        entries.push({ item: item, layer: definition.layer, key: filterKey("core", definition.layer),
+          label: item.name || definition.title, icon: definition.icon });
+      });
+    });
+    resourceLayers.forEach(function (definition) {
+      const items = definition.layer === "deepOreSites" ? getDeepOreSites(state.data) : state.data[definition.layer] || [];
+      items.filter(siteVisible).forEach(function (item) {
+        entries.push({ item: item, layer: definition.layer, key: filterKey(definition.group, item.type),
+          label: icons.resourceLabel(item.type) + " · " + definition.title,
+          deep: definition.layer === "deepOreSites", resource: true });
+      });
+    });
+    (state.data.other || []).forEach(function (item) { entries.push({ item: item, layer: "other", key: filterKey("other", item.name), label: item.name }); });
+    return entries;
+  }
+
   function legendItems() {
-    const data = state.data || {};
-    const summary = data.summary || {};
-    const oreCounts = summary.ores || {};
-    const deepOreSiteCounts = summary.deepOreSiteTypes || summary.deepOres || {};
-    const otherCounts = summary.otherMarkers || {};
-    const items = [
-      { group: "core", key: filterKey("core", "players"), label: "Players", count: (data.players || []).length, color: markerPalette.player, shape: "circle" },
-      { group: "core", key: filterKey("core", "bases"), label: "Structures", mapSymbol: "base", count: (data.bases || []).length, color: markerPalette.base, shape: "square" },
-      { group: "core", key: filterKey("core", "drops"), label: "Drop Ships", mapSymbol: "drop", count: (data.drops || []).length, color: markerPalette.drop, shape: "diamond" },
-      { group: "core", key: filterKey("core", "caves"), label: "Caves", mapSymbol: "cave", count: (data.caves || []).length, color: markerPalette.cave, shape: "triangle" }
-    ];
-    Object.keys(deepOreSiteCounts).sort().forEach(function (ore) {
-      items.push({ group: "deepOreSites", key: filterKey("deepOreSites", ore), label: icons.resourceLabel(ore), resource: ore, deep: true, count: deepOreSiteCounts[ore], color: oreColor(ore), shape: "diamond" });
+    if (!state.data) return [];
+    const items = coreLayers.map(function (definition) {
+      return { group: "core", key: filterKey("core", definition.layer), label: definition.title,
+        count: (state.data[definition.layer] || []).length, mapSymbol: definition.icon, color: definition.color || "#62c8a4",
+        shape: "circle", defaultChecked: definition.defaultChecked };
     });
-    Object.keys(oreCounts).sort().forEach(function (ore) {
-      items.push({ group: "ore", key: filterKey("ore", ore), label: icons.resourceLabel(ore), resource: ore, deep: false, count: oreCounts[ore], color: oreColor(ore), shape: "circle" });
+    resourceLayers.forEach(function (definition) {
+      const data = definition.layer === "deepOreSites" ? getDeepOreSites(state.data) : state.data[definition.layer] || [];
+      const counts = new Map();
+      data.forEach(function (item) { const count = counts.get(item.type) || { total: 0, visible: 0 }; count.total++; if (siteVisible(item)) count.visible++; counts.set(item.type, count); });
+      Array.from(counts.keys()).sort().forEach(function (type) {
+        const count = counts.get(type);
+        items.push({ group: definition.group, key: filterKey(definition.group, type), label: icons.resourceLabel(type),
+          resource: type, deep: definition.layer === "deepOreSites", count: count.visible + "/" + count.total,
+          color: oreColor(type), shape: "circle" });
+      });
     });
-    Object.keys(otherCounts).sort().forEach(function (name) {
-      items.push({ group: "other", key: filterKey("other", name), label: name, count: otherCounts[name], color: markerPalette[name.toLowerCase()] || "#d9a1ff", shape: "diamond" });
-    });
+    const others = new Map();
+    (state.data.other || []).forEach(function (item) { others.set(item.name, (others.get(item.name) || 0) + 1); });
+    Array.from(others.keys()).sort().forEach(function (name) { items.push({ group: "other", key: filterKey("other", name), label: name, count: others.get(name), color: markerPalette[name.toLowerCase()] || "#d9a1ff", shape: "diamond" }); });
     return items;
   }
 
@@ -401,20 +454,29 @@
     const summary = data.summary || {};
     els.prospectName.textContent = data.prospect || "Unknown prospect";
     els.playerCount.textContent = String(players.length);
-    els.resourceCount.textContent = String(summary.resources || resources.length);
-    els.deepOreCount.textContent = String(summary.deepOreSites || summary.deepOre || deepOreSites.length);
+    els.resourceCount.textContent = String(resources.filter(siteVisible).length);
+    els.deepOreCount.textContent = String(deepOreSites.filter(siteVisible).length);
     els.structureCount.textContent = String(summary.bases || (data.bases || []).length);
     els.caveCount.textContent = String(summary.caves || (data.caves || []).length);
     els.dropCount.textContent = String(summary.drops || (data.drops || []).length);
     els.otherCount.textContent = String(summary.other || (data.other || []).length);
     els.weather.textContent = data.weather || "--";
-    els.worldTime.textContent = data.worldTime || "--";
+    els.tameCount.textContent = String((data.tames || []).length);
+    els.exoticCount.textContent = String((data.exotics || []).filter(siteVisible).length);
+    els.uraniumCount.textContent = String((data.uranium || []).filter(siteVisible).length);
+    els.landmarkCount.textContent = String((data.landmarks || []).length);
+    els.weatherEvents.replaceChildren();
+    (data.weatherEvents || []).forEach(function (event) {
+      const row = document.createElement("li");
+      row.textContent = event.region + ": " + event.event + (Number.isFinite(event.tier) ? " · tier " + event.tier : "");
+      els.weatherEvents.appendChild(row);
+    });
     els.playerList.innerHTML = players.map(function (player) {
       return [
         '<article class="player">',
         '<span class="player-color" style="background:' + escapeAttr(player.color || markerPalette.player) + '"></span>',
         "<div><strong>" + escapeHtml(player.name || "Player") + "</strong><span>" + escapeHtml(formatGrid(player)) + "</span></div>",
-        '<span class="health">' + (Number.isFinite(player.health) ? Math.round(player.health) + "%" : "—") + "</span>",
+        '<span class="health">' + (Number.isFinite(player.healthPoints) ? Math.round(player.healthPoints) + " HP" : Number.isFinite(player.health) ? Math.round(player.health) + "%" : "—") + "</span>",
         "</article>"
       ].join("");
     }).join("");
@@ -430,13 +492,16 @@
       drawLoading(width, height);
       return;
     }
-    drawResources();
-    drawDeepOreSites();
-    drawCaves();
-    drawDrops();
-    drawOther();
-    drawBases();
+    allEntries().filter(function (entry) { return entry.layer !== "players" && state.filters.has(entry.key); }).forEach(function (entry) {
+      const active = state.hover && state.hover.item === entry.item;
+      const size = resourceMarkerSize(active);
+      if (entry.resource) drawBadge(entry.item, icons.resource(entry.item.type, entry.deep, entry.item.kind === "Cave"), size + (entry.deep ? 2 : 0));
+      else if (entry.layer === "tames") drawBadge(entry.item, icons.tame(entry.item.species), size);
+      else if (entry.icon) drawBadge(entry.item, icons.core(entry.icon), size);
+      else drawMarker(entry.item, markerPalette[String(entry.item.name || "").toLowerCase()] || "#d9a1ff", active ? 9 : 6, "diamond");
+    });
     drawPlayers();
+    mapTools.draw(ctx, worldToScreen, state.view.scale);
     drawHover();
   }
 
@@ -514,49 +579,6 @@
     ctx.textAlign = "start";
   }
 
-  function drawResources() {
-    (state.data.resources || []).forEach(function (resource) {
-      if (!state.filters.has(filterKey("ore", resource.type))) return;
-      drawBadge(resource, icons.resource(resource.type, false, false), resourceMarkerSize(state.hover && state.hover.item === resource));
-    });
-  }
-
-  function drawDeepOreSites() {
-    getDeepOreSites(state.data).forEach(function (deposit) {
-      if (!state.filters.has(filterKey("deepOreSites", deposit.type))) return;
-      drawDeepOreMarker(deposit, state.hover && state.hover.item === deposit);
-    });
-  }
-
-  function drawCaves() {
-    if (!state.filters.has(filterKey("core", "caves"))) return;
-    (state.data.caves || []).forEach(function (cave) {
-      drawBadge(cave, icons.core("cave"), resourceMarkerSize(state.hover && state.hover.item === cave));
-    });
-  }
-
-  function drawDrops() {
-    if (!state.filters.has(filterKey("core", "drops"))) return;
-    (state.data.drops || []).forEach(function (drop) {
-      drawBadge(drop, icons.core("drop"), resourceMarkerSize(state.hover && state.hover.item === drop));
-      if (state.view.scale > 0.42) drawLabel(worldToScreen(drop), "Drop Ship");
-    });
-  }
-
-  function drawOther() {
-    (state.data.other || []).forEach(function (item) {
-      if (!state.filters.has(filterKey("other", item.name))) return;
-      drawMarker(item, markerPalette[String(item.name || "").toLowerCase()] || "#d9a1ff", 6, "diamond");
-    });
-  }
-
-  function drawBases() {
-    if (!state.filters.has(filterKey("core", "bases"))) return;
-    (state.data.bases || []).forEach(function (base) {
-      drawBadge(base, icons.core("base"), resourceMarkerSize(state.hover && state.hover.item === base));
-    });
-  }
-
   function drawPlayers() {
     if (!state.filters.has(filterKey("core", "players"))) return;
     (state.data.players || []).forEach(function (player) {
@@ -604,9 +626,7 @@
     ctx.stroke();
   }
 
-  function drawDeepOreMarker(point, active) {
-    drawBadge(point, icons.resource(point.type, true, point.kind === "Cave"), resourceMarkerSize(active) + 2);
-  }
+
 
   function drawHover() {
     if (!state.hover) return;
@@ -641,33 +661,13 @@
   }
 
   function findHover(x, y) {
-    if (!state.data) return null;
-    const candidates = [];
-    addHoverCandidates(candidates, state.data.players || [], "Player", filterKey("core", "players"));
-    addHoverCandidates(candidates, state.data.bases || [], "Base", filterKey("core", "bases"));
-    addHoverCandidates(candidates, state.data.drops || [], "Drop Ship", filterKey("core", "drops"));
-    addHoverCandidates(candidates, state.data.caves || [], "Cave", filterKey("core", "caves"));
-    (state.data.resources || []).forEach(function (item) { addHoverPoint(candidates, item, icons.resourceLabel(item.type || "Ore"), filterKey("ore", item.type)); });
-    getDeepOreSites(state.data).forEach(function (item) { addHoverPoint(candidates, item, icons.resourceLabel(item.type || "Unknown") + " Deep Ore Deposit", filterKey("deepOreSites", item.type)); });
-    (state.data.other || []).forEach(function (item) { addHoverPoint(candidates, item, item.name || "Marker", filterKey("other", item.name)); });
+    const candidates = allEntries().filter(function (entry) { return state.filters.has(entry.key); });
+    mapTools.pins().forEach(function (pin) { candidates.push({ item: pin, label: pin.name + " · Personal pin" }); });
     return candidates.reduce(function (best, candidate) {
-      const screen = worldToScreen(candidate.item);
-      const dx = x - screen.x;
-      const dy = y - screen.y;
+      const screen = worldToScreen(candidate.item), dx = x - screen.x, dy = y - screen.y;
       const distance = dx * dx + dy * dy;
-      if (distance > 225) return best;
-      if (!best || distance < best.distance) return Object.assign(candidate, { distance });
-      return best;
+      return distance <= 225 && (!best || distance < best.distance) ? Object.assign({}, candidate, { distance: distance }) : best;
     }, null);
-  }
-
-  function addHoverCandidates(candidates, items, label, key) {
-    items.forEach(function (item) { addHoverPoint(candidates, item, item.name || label, key); });
-  }
-
-  function addHoverPoint(candidates, item, label, key) {
-    if (!state.filters.has(key)) return;
-    candidates.push({ item, label });
   }
 
   function getDeepOreSites(data) {
@@ -677,7 +677,21 @@
 
   function showTooltip(hover, pageX, pageY) {
     const details = [];
-    if (hover.item.kind) details.push("Kind: " + escapeHtml(hover.item.kind));
+    const item = hover.item;
+    if (item.kind) details.push(escapeHtml(item.kind));
+    if (item.depleted) details.push("Depleted / fully mined");
+    else if (Number.isFinite(item.remaining)) details.push("Remaining: " + item.remaining.toLocaleString());
+    else if (item.unlimited) details.push("Unlimited deep deposit");
+    if (Number.isFinite(item.remainingPercent)) details.push("Rock remaining: " + item.remainingPercent + "%");
+    if (item.materialKnown === false) details.push("Material not identified in this save");
+    if (item.species) details.push("Species: " + escapeHtml(item.species));
+    if (Number.isFinite(item.healthPoints)) details.push("Saved health: " + Math.round(item.healthPoints) + " HP");
+    if (item.pieceCount) {
+      details.push(item.pieceCount + " building pieces");
+      details.push(Object.entries(item.pieces || {}).slice(0, 5).map(function (entry) { return escapeHtml(entry[0]) + " ×" + entry[1]; }).join(", "));
+      if (item.recordedDamagedPieces) details.push(item.recordedDamagedPieces + " pieces recorded damaged");
+      if (Number.isFinite(item.minimumRecordedHealth)) details.push("Lowest recorded piece health: " + item.minimumRecordedHealth + "%");
+    }
 
     const deep = getDeepOreSites(state.data).includes(hover.item);
     const badge = hover.item.type ? icons.resource(hover.item.type, deep, hover.item.kind === "Cave") : null;
@@ -689,9 +703,9 @@
       '<br><span class="coordinate-help">From map centre · +X east, +Y south</span>',
       details.length ? "<br>" + details.join("<br>") : ""
     ].join("");
-    els.tooltip.style.left = Math.min(canvas.clientWidth - 280, pageX + 14) + "px";
-    els.tooltip.style.top = Math.min(canvas.clientHeight - 90, pageY + 14) + "px";
     els.tooltip.style.display = "block";
+    els.tooltip.style.left = Math.max(8, Math.min(canvas.clientWidth - els.tooltip.offsetWidth - 8, pageX + 14)) + "px";
+    els.tooltip.style.top = Math.max(8, Math.min(canvas.clientHeight - els.tooltip.offsetHeight - 8, pageY + 14)) + "px";
   }
 
   function hideTooltip() {
@@ -726,6 +740,16 @@
     draw();
   }
 
+  function focusPoint(point) {
+    const mobile = window.innerWidth <= 760;
+    state.view.scale = Math.max(state.view.scale, mobile ? 0.5 : 0.8);
+    const left = mobile ? 16 : 86, right = mobile ? 16 : 372, top = mobile ? 132 : 104;
+    const bottom = mobile ? canvas.clientHeight * 0.42 + 32 : 16;
+    state.view.x = left + (canvas.clientWidth - left - right) / 2 - point.x * state.view.scale;
+    state.view.y = top + (canvas.clientHeight - top - bottom) / 2 - point.y * state.view.scale;
+    draw();
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (char) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char];
@@ -739,7 +763,7 @@
   canvas.addEventListener("pointerdown", function (event) {
     canvas.setPointerCapture(event.pointerId);
     canvas.classList.add("dragging");
-    state.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    state.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY };
   });
 
   canvas.addEventListener("pointermove", function (event) {
@@ -763,10 +787,15 @@
     draw();
   });
 
-  canvas.addEventListener("pointerup", function () {
-    canvas.classList.remove("dragging");
-    state.pointer = null;
+  canvas.addEventListener("pointerup", function (event) {
+    const pointer = state.pointer;
+    canvas.classList.remove("dragging"); state.pointer = null;
+    if (pointer && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < 5) {
+      const rect = canvas.getBoundingClientRect();
+      mapTools.mapClick(screenToWorld({ x: event.clientX - rect.left, y: event.clientY - rect.top }));
+    }
   });
+  canvas.addEventListener("pointercancel", function () { state.pointer = null; canvas.classList.remove("dragging"); });
 
   canvas.addEventListener("wheel", function (event) {
     event.preventDefault();
@@ -815,6 +844,8 @@
     buildLegend();
     draw();
   });
+
+  els.hideDepleted.addEventListener("change", function () { state.hover = null; hideTooltip(); buildLegend(); updateHud(); mapTools.search(); draw(); });
 
   window.addEventListener("resize", function () { resize(); fitMap(); });
 

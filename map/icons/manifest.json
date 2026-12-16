@@ -151,6 +151,132 @@
       "sha256": "faa4d0198a87af60a3829e7fa25c7a1b70ac3b9122c4caa4452240d04fcf969d",
       "width": 128,
       "height": 128
+    },
+    {
+      "file": "map/tame.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Horse.png",
+      "sha256": "06a1e289e409db1f438651bcec200176afd85d3551b57c01ef3e19d3a39c9241",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "map/landmark.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_Icon_Map_Waypoint.png",
+      "sha256": "86efc08b73102ace279412eacc297eadd1eeffd4b2f2a52a4d690f7a5bc1c399",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/moa.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Moa.png",
+      "sha256": "819b032c89427b6ec3a2571b3a51d1e3809f392873bd2caed276bd9b1d991590",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/chicken.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Chicken.png",
+      "sha256": "c2758fb51d4d49e635b0532b6af1c24cae159337602a4105e044703775efc14c",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/rooster.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_MapRooster.png",
+      "sha256": "2e4aedeb4236c9c3a2e24a91790015bd6c81df41ae42a186d39388086713a81c",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/tusker.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Tusker.png",
+      "sha256": "0a3eec65133d7b26325302247e8aed3eb63104522208647bf320e3abf69d0def",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/raptor.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Raptor.png",
+      "sha256": "b237fd6b082613fd441fb219160cb0c13b3d4444af414fbb66013678f17c89a4",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/buffalo.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Buffalo.png",
+      "sha256": "b1b091e98065a1e1d96e829d5108c6a94734f0f1232b89cac931db47f3ce9641",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/slinker.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Slinker.png",
+      "sha256": "9cd126702eccd5e7f5e8ccc59970d554ac9f6b4360fb70c107f237693475fd0b",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/cow.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Cow.png",
+      "sha256": "2697a3dce85439b144dd65c7991563d238b80f977a6418db49395c728adba6f1",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/bull.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Bull.png",
+      "sha256": "02c9d45cb1fd3ee46520f05c9a00c99cc69cb130d163ee40c8070f3cac5014de",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/arcticmoa.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_ArcticMoa.png",
+      "sha256": "721cf260201f778d33e50d93db47554473f61f3d4a90934cd1a9b74965b9669f",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/chew.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Chew.png",
+      "sha256": "633c65ffc4718227de205712b498e92aa2925606f400ccfe556802927cdca1cf",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/dog.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Dog.png",
+      "sha256": "638fa0d263d2e5f66b95a564a95039d9ebe1419fb31f9b8c10a05403ef250dbe",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/cat.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Cat.png",
+      "sha256": "0bd557830e3101d62b0d1df049f641ca0a67f682d2c949caca34cd6dbf4d3f36",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/storca.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_Storca.png",
+      "sha256": "eb015ccde922cb57ea5a18e22b9a0ed4df273f2bf9c5f030a43a6cd6fd7194d9",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "animals/tundramonkey.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_T_Icon_Map_TundraMonkey.png",
+      "sha256": "ada241f78b8bd18ef3ece39dccbf3284aa3b7d7d62f00ac72f1f4be1ebdbf724",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "resources/unidentified-rock.png",
+      "source": "https://raw.githubusercontent.com/AgentKush/Icarus-Save-file-Toolkit/407189238d8592ea212ac00d5641446cf3c65cea/icarus_icons/MapIcons/MapIcons_ICON_MAPBeacon_Stone.png",
+      "sha256": "59f48f6dcf8aa4a410ee1af0f8868f0665712525789399ab7b0c4654e04756ac",
+      "width": 256,
+      "height": 256
     }
   ]
 }

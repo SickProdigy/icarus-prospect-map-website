@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import math
 import os
+import re
 import tempfile
 import time
 import struct
@@ -197,6 +199,10 @@ class UeReader:
                     prop.nested.append(element)
         elif prop.inner_type == "ByteProperty":
             prop.value = self.read(count)
+        elif prop.inner_type in {"NameProperty", "StrProperty"}:
+            prop.value = [self.read_fstring() for _ in range(count)]
+        elif prop.inner_type == "IntProperty":
+            prop.value = [self.read_i32() for _ in range(count)]
 
         self.pos = max(self.pos, value_end)
 
@@ -294,40 +300,33 @@ def actor_records(props: list[UeProperty]) -> list[dict[str, Any]]:
     state_blobs = find_property(props, "StateRecorderBlobs")
     if not state_blobs:
         return []
-
     records = []
     for element in state_blobs.nested:
-        component_class = value_of(element.find("ComponentClassName"))
         binary_data = value_of(element.find("BinaryData"))
         if not isinstance(binary_data, bytes):
             continue
         try:
-            inner_props = UeReader(binary_data).read_properties()
-        except Exception:
+            inner = UeReader(binary_data).read_properties()
+        except (EOFError, ValueError, struct.error):
             continue
-
-        actor_class = value_of(find_property(inner_props, "ActorClassName"))
-        object_name = value_of(find_property(inner_props, "ObjectFName"))
-        class_name = actor_class or object_name or component_class
-        transform = find_property(inner_props, "ActorTransform")
-        translation = None
-        if transform:
-            translation_prop = transform.find("Translation")
-            translation = value_of(translation_prop)
-        if class_name and translation:
-            records.append(
-                {
-                    "class": class_name,
-                    "component": component_class,
-                    "object": object_name,
-                    "translation": translation,
-                    "resource": normalized_resource(value_of(find_property(inner_props, "ResourceDTKey"))),
-                    "player_id": value_of(find_property(inner_props, "PlayerID")),
-                    "chr_slot": value_of(find_property(inner_props, "ChrSlot")),
-                    "health": value_of(find_property(inner_props, "Health")),
-                    "alive": value_of(find_property(inner_props, "bIsAlive")),
-                }
-            )
+        cls = value_of(find_property(inner, "ActorClassName"))
+        if not isinstance(cls, str):
+            continue
+        transform = find_property(inner, "ActorTransform") or find_property(inner, "GridTransform")
+        translation = value_of(transform.find("Translation")) if transform else None
+        guid = value_of(find_property(inner, "IcarusActorGUID"))
+        identity = (guid if guid else value_of(find_property(inner, "ActorPathName"))) or repr(translation)
+        identity = hashlib.sha256(f"{cls}:{identity}".encode()).hexdigest()[:20]
+        records.append({
+            "id": identity, "class": cls, "translation": translation,
+            "resource": normalized_resource(value_of(find_property(inner, "ResourceDTKey"))),
+            "player_id": value_of(find_property(inner, "PlayerID")),
+            "chr_slot": value_of(find_property(inner, "ChrSlot")),
+            "health": value_of(find_property(inner, "Health")),
+            "remaining": value_of(find_property(inner, "ResourceRemaining")),
+            "mined": value_of(find_property(inner, "bIsVoxelFullyMined")),
+            "_props": inner,
+        })
     return records
 
 
@@ -399,46 +398,108 @@ def normalized_resource(value: Any) -> str | None:
 
 
 def classify_record(record: dict[str, Any]) -> tuple[str, str] | None:
-    class_name = record["class"]
-    lower = class_name.lower()
+    cls = record["class"].lower()
     resource = record.get("resource")
-    if "deep_mining_ore_deposit" in lower or "metadeposit" in lower:
-        return "deepOreSites", str(resource or "Unknown")
-    if resource and "deposit" in lower:
-        return "resources", str(resource)
-    if "caveentrance" in lower:
-        return "caves", clean_name(class_name)
-    if "caveaispawner" in lower:
-        return None
-    if "enzymegeyser" in lower:
+    if "metadeposit" in cls:
+        return ("uranium", "Exotic_Raw_Uranium") if "uranium" in cls or resource == "Exotic_Raw_Uranium" else ("exotics", str(resource or "Exotic"))
+    if "deep_mining_ore_deposit" in cls or "deep_mining_ice_deposit" in cls:
+        return "deepOreSites", str(resource or ("Super_Cooled_Ice" if "ice" in cls else "Unknown"))
+    if cls.startswith(("bp_voxel_", "bp_vr_rock_", "bp_mission_meta_voxel")):
+        return "resources", str(resource or "Unidentified rock")
+    if "caveentrance" in cls:
+        return "caves", "Cave entrance"
+    if "enzymegeyser" in cls:
         return "other", "Enzyme Geyser"
-    if "oilgeyser" in lower:
+    if "oilgeyser" in cls:
         return "other", "Oil Geyser"
-    if "dropship" in lower or "droppod" in lower or "drop" in lower:
-        return "drops", clean_name(class_name)
-    if "grid_base" in lower or "prebuilt_base" in lower or "structure" in lower or "building" in lower or "deployable" in lower:
-        return "bases", "Structure"
+    # Spawn managers and mission actors containing 'drop' are not actual ships.
+    if cls in {"bp_dropship_c", "bp_droppod_c"}:
+        return "drops", "Drop ship" if cls == "bp_dropship_c" else "Drop pod"
+    if cls == "bp_grid_base_c":
+        return "bases", "Building group"
+    if cls.startswith(("bp_mount_", "bp_tame_", "bp_tamed_")):
+        return "tames", "Tame"
+    if cls.startswith("bp_mission_npc_dh_"):
+        return "landmarks", "NPC"
+    if "denentrance" in cls:
+        return "landmarks", "Boss den"
+    if "prebuilt_base" in cls:
+        return "landmarks", "Prebuilt structure"
+    if "securitydoor" in cls or ("mission_" in cls and "blocker" in cls):
+        return "landmarks", "Mission passage"
     return None
 
 
-def ore_type(class_name: str) -> str:
-    lower = class_name.lower()
-    for name in ("Exotic", "Titanium", "Platinum", "Gold", "Copper", "Iron", "Coal", "Oxite", "Sulfur", "Silica"):
-        if name.lower() in lower:
-            return name
-    return "Ore"
-
-
-def dedupe_points(items: list[dict[str, Any]], grid: int = 28) -> list[dict[str, Any]]:
-    seen: set[tuple[Any, int, int]] = set()
-    unique = []
+def unique_actors(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse duplicate component records for the same actor, never nearby sites."""
+    seen = set()
+    result = []
     for item in items:
-        key = (item.get("type") or item.get("name"), round(item["x"] / grid), round(item["y"] / grid))
-        if key in seen:
+        key = item.get("id") or (item.get("type"), item.get("name"), item["x"], item["y"], item.get("worldZ"))
+        if key not in seen:
+            seen.add(key)
+            result.append(item)
+    return result
+
+
+def readable(value: Any, fallback: str = "Unknown") -> str:
+    if not isinstance(value, str) or not value or value == "None":
+        return fallback
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", clean_name(value))[:120]
+
+
+def number(value: Any) -> int | float | None:
+    return value if type(value) in (int, float) and math.isfinite(value) else None
+
+
+def building_group(record: dict[str, Any], bounds: dict[str, float]) -> dict[str, Any] | None:
+    grid = find_property(record.get("_props", []), "BuildingGridRecord")
+    types = grid.find("BuildingTypes") if grid else None
+    positions = []
+    materials = Counter()
+    health = []
+    for building in types.nested if types else []:
+        label = readable(value_of(building.find("BuildingItemStaticRowName")), "Building piece")
+        instances = building.find("BuildingInstances")
+        for instance in instances.nested if instances else []:
+            transform = instance.find("Transform")
+            position = value_of(transform.find("Translation")) if transform else None
+            if valid_vector(position):
+                positions.append(position)
+                materials[label] += 1
+                percent = number(value_of(instance.find("HealthPercentage")))
+                if percent is not None and 0 <= percent <= 100:
+                    health.append(percent)
+    if not positions:
+        return None  # Empty/removed grid records are not bases.
+    # Building instance translations are already world-space; do not rotate twice.
+    center = {axis: sum(position.get(axis, 0) for position in positions) / len(positions) for axis in ("x", "y", "z")}
+    return {"id": record["id"], "name": "Building group", "kind": "Building group", **map_point(center, bounds),
+            "pieceCount": len(positions), "pieces": dict(sorted(materials.items())),
+            "recordedDamagedPieces": sum(value < 100 for value in health),
+            "minimumRecordedHealth": min(health) if health else None}
+
+
+def saved_weather(records: list[dict[str, Any]], map_id: str) -> list[dict[str, Any]]:
+    labels_path = Path(__file__).with_name("weather_labels.json")
+    labels = json.loads(labels_path.read_text()) if labels_path.is_file() else {}
+    events = []
+    for record in records:
+        if record["class"] != "BP_WeatherController_C":
             continue
-        seen.add(key)
-        unique.append(item)
-    return unique
+        latest = find_property(record.get("_props", []), "LatestWeatherEvents")
+        for event in latest.nested if latest else []:
+            key = value_of(event.find("WeatherEventRowName"))
+            biome = value_of(event.find("BiomeGroupRowName"))
+            if not isinstance(key, str) or not isinstance(biome, str):
+                continue
+            if not biome.startswith({"elysium": "Ely_", "olympus": "Olympus_"}[map_id]):
+                continue
+            label = labels.get(key, {})
+            elapsed = number(value_of(event.find("TimeElapsed")))
+            events.append({"event": label.get("name", readable(key)), "region": readable(biome.split("_", 1)[-1]),
+                           "tier": label.get("tier"), "elapsedSeconds": elapsed if elapsed is not None and elapsed >= 0 else None})
+    return events
 
 
 def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
@@ -446,121 +507,85 @@ def make_feed(source: Path, debug: bool = False) -> dict[str, Any]:
     records = actor_records(props)
     if not records:
         raise ValueError("No readable actors; retaining the last successful export")
-    prospect_info = root.get("ProspectInfo", {})
-    map_id = map_for_prospect(prospect_info.get("ProspectDTKey", ""))
+    info = root.get("ProspectInfo", {})
+    map_id = map_for_prospect(info.get("ProspectDTKey", ""))
     bounds = fixed_bounds(map_id)
-    members = prospect_info.get("AssociatedMembers", [])
-    player_record_by_key = {
-        (str(record.get("player_id")), record.get("chr_slot")): record
-        for record in records
-        if record.get("class") == "BP_IcarusPlayerCharacterSurvival_C"
-        and record.get("player_id") is not None
-        and record.get("chr_slot") is not None
-    }
-
-    players = []
-    colors = ["#62c8a4", "#f0b85a", "#89c2ff", "#ff8d7a", "#c6e56f", "#c99cff"]
-    for index, member in enumerate(members):
-        if not member.get("IsCurrentlyPlaying"):
-            continue
-        player_record = player_record_by_key.get((str(member.get("UserID")), member.get("ChrSlot")))
-        if not player_record or not valid_vector(player_record["translation"]):
-            continue
-        point = map_point(player_record["translation"], bounds)
-        health = None
-        if player_record and valid_vector(player_record["translation"]):
-            point = map_point(player_record["translation"], bounds)
-            raw_health = player_record.get("health")
-            if isinstance(raw_health, (int, float)):
-                health = max(0, min(100, round((raw_health / 675) * 100)))
-        players.append(
-            {
-                "name": member.get("CharacterName") or member.get("AccountName") or "Player",
-                **point,
-                "health": health,
-                "color": colors[index % len(colors)],
-                "status": "Saved position",
-            }
-        )
-
     save_time = datetime.fromtimestamp(root["_snapshotModifiedAt"], timezone.utc).isoformat()
-    feed: dict[str, Any] = {
-        "prospect": prospect_info.get("ProspectID") or source.stem,
-        "updatedAt": save_time,
-        "exportedAt": datetime.now(timezone.utc).isoformat(),
-        "weather": "Unknown",
-        "worldTime": "",
-        "map": {"id": map_id, "width": MAP_SIZE, "height": MAP_SIZE, "cols": GRID_COLS, "rows": GRID_ROWS, "bounds": bounds},
-        "players": players,
-        "bases": [],
-        "resources": [],
-        "deepOreSites": [],
-        "caves": [],
-        "drops": [],
-        "other": [],
-        "summary": {},
-        "oreTypes": [],
-        "source": {
-            "lastModified": save_time,
-            "prospectKey": prospect_info.get("ProspectDTKey", ""),
-            "bounds": bounds,
-        },
-    }
-
+    layers = ("players", "bases", "resources", "deepOreSites", "exotics", "uranium", "tames", "landmarks", "caves", "drops", "other")
+    weather = saved_weather(records, map_id)
+    feed = {"schemaVersion": 2, "prospect": info.get("ProspectID") or source.stem,
+            "updatedAt": save_time, "exportedAt": datetime.now(timezone.utc).isoformat(),
+            "weather": f"{len(weather)} saved event{'s' if len(weather) != 1 else ''}" if weather else "Not recorded", "weatherEvents": weather,
+            "worldTime": "", "map": {"id": map_id, "width": MAP_SIZE, "height": MAP_SIZE,
+             "cols": GRID_COLS, "rows": GRID_ROWS, "bounds": bounds}, **{layer: [] for layer in layers},
+            "source": {"lastModified": save_time, "prospectKey": info.get("ProspectDTKey", ""), "bounds": bounds}}
+    players = {(str(record.get("player_id")), record.get("chr_slot")): record for record in records
+               if record["class"] == "BP_IcarusPlayerCharacterSurvival_C"}
+    colors = ["#62c8a4", "#f0b85a", "#89c2ff", "#ff8d7a", "#c6e56f", "#c99cff"]
+    for index, member in enumerate(info.get("AssociatedMembers", [])):
+        record = players.get((str(member.get("UserID")), member.get("ChrSlot")))
+        if not member.get("IsCurrentlyPlaying") or not record or not valid_vector(record["translation"]):
+            continue
+        feed["players"].append({"name": str(member.get("CharacterName") or "Player")[:120],
+              **map_point(record["translation"], bounds), "health": None, "healthPoints": number(record.get("health")),
+              "color": colors[index % len(colors)], "status": "Saved position"})
     for record in records:
-        if not valid_vector(record["translation"]):
+        classified = classify_record(record)
+        if not classified:
             continue
-        classification = classify_record(record)
-        if not classification:
+        layer, label = classified
+        if layer == "bases":
+            group = building_group(record, bounds)
+            if group:
+                feed[layer].append(group)
             continue
-        layer, label = classification
-        point = map_point(record["translation"], bounds)
-        if layer == "resources":
-            feed[layer].append({"type": label, "rawClass": record["class"], **point})
-        elif layer == "deepOreSites":
-            lower_class = record["class"].lower()
-            feed[layer].append(
-                {
-                    "type": label,
-                    "name": f"{label} Deep Ore Deposit",
-                    "kind": "Cave" if "cave" in lower_class else "Surface",
-                    "rawClass": record["class"],
-                    **point,
-                }
-            )
+        if not valid_vector(record.get("translation")):
+            continue
+        point = {"id": record.get("id"), **map_point(record["translation"], bounds)}
+        inner = record.get("_props", [])
+        if layer in {"resources", "deepOreSites", "exotics", "uranium"}:
+            remaining = number(record.get("remaining"))
+            finite = remaining is not None and remaining >= 0
+            point.update(type=label, remaining=remaining if finite else None,
+                         unlimited=layer == "deepOreSites" and remaining is not None and remaining < 0,
+                         depleted=record.get("mined") is True or (finite and remaining == 0))
+            if layer == "deepOreSites":
+                point["kind"] = "Cave" if "cave" in record["class"].lower() else "Surface"
+            if layer == "resources":
+                point["materialKnown"] = label != "Unidentified rock"
+                voxel = find_property(inner, "VoxelSaveData")
+                total = number(value_of(voxel.find("TotalUnminedVoxels"))) if voxel else None
+                current = number(value_of(voxel.find("CurrentUnminedVoxels"))) if voxel else None
+                if total and current is not None and 0 <= current <= total:
+                    point["remainingPercent"] = round(100 * current / total)
+        elif layer == "tames":
+            species = readable(re.sub(r"^BP_(?:Mount|Tame|Tamed)_", "", record["class"]))
+            point.update(name=str(value_of(find_property(inner, "MountName")) or species)[:120], species=species,
+                         healthPoints=number(value_of(find_property(inner, "CurrentHealth"))), status="Saved position")
+        elif layer == "landmarks":
+            point.update(kind=label, name=readable(record["class"]))
+            if label == "NPC":
+                point["name"] = readable(record["class"].replace("BP_Mission_NPC_DH_", ""))
+            elif label == "Prebuilt structure":
+                point["name"] = "Prebuilt structure"
+            elif label == "Mission passage":
+                point["name"] = "Mission passage"
         else:
-            feed[layer].append({"name": label, **point})
-
-    feed["resources"] = dedupe_points(feed["resources"])
-    feed["deepOreSites"] = dedupe_points(feed["deepOreSites"])
-    feed["bases"] = dedupe_points(feed["bases"], grid=40)
-    feed["caves"] = dedupe_points(feed["caves"])
-    feed["drops"] = dedupe_points(feed["drops"], grid=6)
-    feed["other"] = dedupe_points(feed["other"])
+            point["name"] = label
+        feed[layer].append(point)
+    for layer in layers:
+        feed[layer] = unique_actors(feed[layer])
     feed["oreTypes"] = sorted({item["type"] for item in feed["resources"]})
-    feed["summary"] = {
-        "players": len(feed["players"]),
-        "resources": len(feed["resources"]),
-        "oreDeposits": len(feed["resources"]),
-        "deepOreSites": len(feed["deepOreSites"]),
-        "bases": len(feed["bases"]),
-        "caves": len(feed["caves"]),
-        "drops": len(feed["drops"]),
-        "other": len(feed["other"]),
-        "ores": {ore_type: sum(1 for item in feed["resources"] if item["type"] == ore_type) for ore_type in feed["oreTypes"]},
-        "deepOreSiteTypes": {
-            ore_type: sum(1 for item in feed["deepOreSites"] if item["type"] == ore_type)
-            for ore_type in sorted({item["type"] for item in feed["deepOreSites"]})
-        },
-        "otherMarkers": dict(sorted(Counter(item["name"] for item in feed["other"]).items())),
-    }
-
+    feed["summary"] = {layer: len(feed[layer]) for layer in layers}
+    for layer, key in [("resources", "ores"), ("deepOreSites", "deepOreSiteTypes"), ("exotics", "exoticTypes"), ("uranium", "uraniumTypes")]:
+        feed["summary"][key] = dict(sorted(Counter(item["type"] for item in feed[layer]).items()))
+    feed["summary"]["otherMarkers"] = dict(sorted(Counter(item["name"] for item in feed["other"]).items()))
+    feed["summary"]["buildingPieces"] = sum(item["pieceCount"] for item in feed["bases"])
+    feed["summary"]["depleted"] = sum(bool(item.get("depleted")) for layer in ("resources", "deepOreSites", "exotics", "uranium") for item in feed[layer])
+    feed["coverage"] = {"rocks": "Only rock actors retained in the save are shown; unidentified materials are not guessed.",
+                        "weather": "Saved per-region events, not a live forecast or a confirmed storm at the player location."}
     if debug:
-        feed["_debug"] = {
-            "actorRecordCount": len(records),
-            "componentClasses": Counter(record["class"] for record in records).most_common(40),
-        }
-
+        feed["_debug"] = {"actorRecordCount": len(records), "componentClasses": Counter(record["class"] for record in records).most_common(40)}
     return feed
 
 

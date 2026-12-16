@@ -1,6 +1,6 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.1.2`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.2.0`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
 Visitors can choose **Elysium Try** or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=elysium` or `?prospect=olympus`. The current prospect opens by default; choosing the archive never replaces the current server's save.
 
@@ -55,13 +55,34 @@ No player-free maintenance window is required to attempt exports. New positions 
 
 Public feeds omit source filesystem paths, account IDs and character-slot identifiers. Both terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
 
+## Saved data layers
+
+The schema-v2 feed separates ordinary saved rocks, deep deposits, exotics, uranium, building groups, tames/mounts, landmarks, caves, actual dropships and geysers. The map defaults to hiding depleted sites; resource filter counts show **visible / saved**. Toggle **Hide depleted sites** to inspect mined-out rocks or exhausted finite deposits.
+
+- Finite exotic/uranium deposits expose saved remaining quantities. Negative deep-ore counters are represented as unlimited, never negative stock. Super-cooled ice belongs to deep deposits. Materials absent from a rock record are labelled **Unidentified rock**, with a generic game rock symbol. Saved rock records are not a complete survey of every untouched rock on the terrain.
+- Deposit deduplication uses opaque actor identity, not rounded positions. Nearby distinct deposits/geysers survive independently. Dropship spawn managers are excluded from ship counts.
+- Building groups come from nonempty `BuildingGridRecord` entries. Their marker is the centroid of saved building pieces, with piece types/counts and explicitly recorded damage. Instance translations are already world-space. An empty grid is not a base; a group is not an ownership claim. Prebuilt structures are landmarks.
+- Tames expose saved name, species, position and raw health points. Owner/account IDs, genealogy and inventories are omitted. Species use game map sprites where verified, otherwise a generic paw badge. Saved player health also uses raw HP instead of assuming one universal maximum.
+- Landmark/NPC markers include prebuilt structures, mission passage actors, boss-den entrances and Elysium NPCs. This layer starts hidden to limit clutter. Passage markers do not assert that a door is locked/open or a mission completed.
+- Saved weather events are filtered to the selected map's biome groups and labelled from the installed game's `D_WeatherEvents` table. They describe last-recorded regional events, not a live forecast. Display-name provenance is recorded in `tools/weather_labels.source.json`. No clock is fabricated from elapsed prospect time.
+
+The receiver validates the new layers, quantities, building summaries and weather fields; unknown point fields are rejected to keep internal recorder data out of public feeds. Upgrade the receiver before publishing schema-v2 exports. Rebuild the publisher after exporter/label changes. The old single-feed shape remains readable during deployment.
+
+## Find and navigate
+
+Open **Find & navigate** to search a grid reference (for example `H14`), resource, saved animal name or landmark. Grid queries highlight the square. Other queries show the nearest twelve matching saved markers, sorted by horizontal distance from the map centre, a saved player position, or a personal pin. Selecting a result enables its layer and centres the map on it. Depletion filtering applies to search results too.
+
+The **↔** toolbar tool measures two clicked map positions. Distances use the map's world extent in metres and are straight-line horizontal distances, not walking routes or elevation-aware travel estimates. **Clear measurement / highlight** removes temporary overlays.
+
+The **⚑** toolbar tool places a personal pin: click the map, name it and choose **Save pin**. Pins persist in this browser's local storage, separately for each prospect and hostname; they are never uploaded or shared. Up to 100 pins per prospect are supported. They can be used as distance/search origins and removed individually. If browser storage is unavailable, pins remain only for the current visit. Dragging the map does not place a pin.
+
 ## Grid and coordinates
 
 The grid is A–P by 1–16. Each square is 504 × 504 metres. Tooltip and cursor X/Y values are metres from the map centre: positive X is east, positive Y is south. Saves store centimetres; the display divides by 100 and rounds to whole metres. For example raw `(-15956, 301719)` is in H14 and displays approximately `X -160 m · Y 3,017 m`. The world-to-map transform and marker positions remain in their original precision.
 
 ## Resource and map icons
 
-Resource markers use the original transparent ICARUS item artwork. All 18 supported minerals/resource types are served locally from `map/icons/resources/`; caves, structures and dropships use game map symbols under `map/icons/map/`. The source URLs are pinned to extraction commits, with SHA256 hashes and dimensions recorded in `map/icons/manifest.json`. Artwork remains © RocketWerkz; the community extraction sources are credited there.
+Resource markers use the original transparent ICARUS item artwork. The supported minerals/resource types are served locally from `map/icons/resources/`; caves, structures, dropships and landmark categories use game map symbols under `map/icons/map/`; verified animal symbols live under `map/icons/animals/`. The source URLs are pinned to extraction commits, with SHA256 hashes and dimensions recorded in `map/icons/manifest.json`. Artwork remains © RocketWerkz; the community extraction sources are credited there.
 
 The map, layer list and hover details share the same cached icon badges. Notched frames distinguish deep deposits, white rims identify cave sites, and round frames identify ordinary resource nodes. Markers scale with map zoom and enlarge on hover. Transparent margins are cropped only in the renderer; the checked-in game PNGs remain unchanged. Unavailable/unknown artwork falls back to a labelled badge.
 
@@ -81,11 +102,12 @@ python3 tools/export_prospect_map.py --source "/path/SG-Olympus.json" --output m
 ```sh
 python3 -m http.server 4173
 python3 -m unittest discover -s tests -v
+node --check map/tools.js
 node --check map/icons.js
 node --check map/app.js
 ```
 
-With Playwright and Chromium installed in a development environment, run `python3 tests/browser_smoke.py --base-url http://localhost:4173/map/` for selection, delayed-response switching and mobile checks; screenshots go to ignored `.private/`.
+With Playwright and Chromium installed in a development environment, run `python3 tests/browser_smoke.py --base-url http://localhost:4173/map/` for selection, delayed-response switching and mobile checks. `tests/browser_features.py` additionally verifies schema-v2 data layers, depletion filtering, resource search, grid highlighting, measurement and browser-private pin persistence/isolation; screenshots go to ignored `.private/`.
 
 Open `http://localhost:4173/map/`. The website requires generated feeds; the included `sample-map.json` remains a format example, not a substitute for real prospect data.
 

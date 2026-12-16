@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Separate exotics/uranium from unlimited deep deposits; include saved rock/mined-out records and hide depleted sites by default.
+- Preserve nearby distinct deposits/geysers and exclude ship spawn managers from dropship counts.
+- Add nonempty building groups with piece/damage details, saved tames and health, Elysium NPCs and optional landmark layers.
+- Show last-saved regional weather with verified game labels and source attribution.
+- Add nearest-resource/landmark/animal search, grid highlighting, horizontal distance measurement and browser-private per-prospect pins.
+- Validate new public feed fields and retain precise metre-based coordinates and snapshot boundaries.
+
 ## 1.1.2
 
 - Display coordinates in labelled metres rather than raw centimetres, with prominent grid references and explanations of map origin, axis directions and 504 m squares.

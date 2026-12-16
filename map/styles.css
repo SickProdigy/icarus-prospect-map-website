@@ -517,3 +517,23 @@ h2 {
 .tooltip-grid { font-weight: 800; color: var(--accent); }
 .coordinate-help { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .panel-section > .coordinate-help { margin-bottom: 10px; }
+
+.navigation-panel h2 { margin-bottom: 12px; }
+.navigation-panel form { display: grid; gap: 8px; margin: 10px 0; }
+.navigation-panel label { color: var(--muted); font-size: 12px; }
+.navigation-panel input, .navigation-panel select { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: #17221b; color: var(--text); font: inherit; }
+.navigation-panel button { border: 1px solid var(--line); border-radius: 5px; padding: 7px 9px; background: #24352c; color: var(--text); cursor: pointer; }
+.search-row { display: flex; gap: 6px; }
+.search-results { display: grid; gap: 5px; max-height: 220px; overflow-y: auto; margin: 8px 0; }
+.search-results button { text-align: left; font-size: 12px; }
+.personal-pin { display: flex; gap: 8px; margin: 6px 0; }
+.personal-pin button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; }
+.depletion-toggle { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.depletion-toggle input { accent-color: var(--accent); }
+[hidden] { display: none !important; }
+.icon-button[aria-pressed="true"] { background: #455a34; border-color: var(--accent); }
+#mapCanvas.placing-marker { cursor: crosshair; }
+#weatherEvents { color: var(--muted); font-size: 12px; padding-left: 18px; }
+summary { cursor: pointer; font-size: 12px; }
+
+#navigationDetails > summary { color: #f7fbf2; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }

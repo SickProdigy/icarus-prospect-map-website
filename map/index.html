@@ -15,7 +15,7 @@
     <meta name="twitter:description" content="Track an Icarus prospect with an interactive prospect map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
     <link rel="canonical" href="https://icarus.sickgaming.net/map/">
     <title>Sick Gaming Icarus Prospect Map</title>
-    <link rel="stylesheet" href="styles.css?v=1.1.2">
+    <link rel="stylesheet" href="styles.css?v=1.2.0">
   </head>
   <body>
     <main class="app-shell">
@@ -42,6 +42,8 @@
           <button id="zoomIn" class="icon-button" type="button" title="Zoom in" aria-label="Zoom in">+</button>
           <button id="zoomOut" class="icon-button" type="button" title="Zoom out" aria-label="Zoom out">-</button>
           <button id="resetView" class="icon-button" type="button" title="Reset view" aria-label="Reset view">⌂</button>
+          <button id="measureTool" class="icon-button" type="button" aria-pressed="false" title="Measure horizontal distance" aria-label="Measure horizontal distance">↔</button>
+          <button id="pinTool" class="icon-button" type="button" aria-pressed="false" title="Place a personal pin" aria-label="Place a personal pin">⚑</button>
           <button id="locateParty" class="icon-button" type="button" title="Center party" aria-label="Center party">◉</button>
         </nav>
 
@@ -52,6 +54,23 @@
             <p id="prospectNote">Choose a prospect to explore its saved map.</p>
             <a href="https://sickgaming.net/">SickGaming community ↗</a>
           </section>
+          <section class="panel-section navigation-panel">
+            <details id="navigationDetails"><summary>Find &amp; navigate</summary>
+            <form id="mapSearch">
+              <label for="searchQuery">Grid, resource, animal or landmark</label>
+              <div class="search-row"><input id="searchQuery" maxlength="100" placeholder="H14, iron, uranium…"><button type="submit">Find</button></div>
+              <label for="searchOrigin">Nearest to</label><select id="searchOrigin"><option value="centre">Map centre</option></select>
+            </form>
+            <p id="navigationStatus" class="coordinate-help" role="status"></p>
+            <div id="searchResults" class="search-results"></div>
+            <button id="clearMapTools" type="button">Clear measurement / highlight</button>
+            <form id="pinForm" hidden>
+              <label for="pinName">Personal pin name</label><input id="pinName" maxlength="80" required>
+              <button type="submit">Save pin</button><button id="cancelPin" type="button">Cancel</button>
+            </form>
+            <details><summary>Personal pins · this browser only</summary><div id="pinList"></div></details>
+            </details>
+          </section>
           <section class="panel-section">
             <div class="section-heading">
               <h2>Layers</h2>
@@ -60,6 +79,8 @@
                 <button id="hideAllLayers" type="button">None</button>
               </div>
             </div>
+            <label class="depletion-toggle"><input id="hideDepleted" type="checkbox" checked> Hide depleted sites</label>
+            <p class="coordinate-help">Resource counts show visible / saved. Rocks with unknown material are labelled explicitly.</p>
             <p class="marker-guide">Notched frames: deep deposits · White rim: cave sites · Round frames: ore nodes</p>
             <p class="coordinate-help">Grid squares: 504 × 504 m. Coordinates are metres from map centre; +X east, +Y south.</p>
             <div id="layerList" class="layer-list"></div>
@@ -71,17 +92,25 @@
             </div>
             <dl class="stats">
               <div><dt>Players</dt><dd id="playerCount">0</dd></div>
-              <div><dt>Ore Nodes</dt><dd id="resourceCount">0</dd></div>
-              <div><dt>Deep Ore</dt><dd id="deepOreCount">0</dd></div>
-              <div><dt>Structures</dt><dd id="structureCount">0</dd></div>
+              <div><dt>Saved rocks</dt><dd id="resourceCount">0</dd></div>
+              <div><dt>Deep deposits</dt><dd id="deepOreCount">0</dd></div>
+              <div><dt>Building groups</dt><dd id="structureCount">0</dd></div>
               <div><dt>Caves</dt><dd id="caveCount">0</dd></div>
               <div><dt>Drops</dt><dd id="dropCount">0</dd></div>
               <div><dt>Other</dt><dd id="otherCount">0</dd></div>
               <div><dt>Weather</dt><dd id="weather">--</dd></div>
-              <div><dt>Time</dt><dd id="worldTime">--</dd></div>
+              <div><dt>Tames</dt><dd id="tameCount">0</dd></div>
+              <div><dt>Exotics</dt><dd id="exoticCount">0</dd></div>
+              <div><dt>Uranium</dt><dd id="uraniumCount">0</dd></div>
+              <div><dt>Landmarks</dt><dd id="landmarkCount">0</dd></div>
             </dl>
           </section>
 
+          <section class="panel-section">
+            <details><summary>Saved weather by region</summary>
+              <p class="coordinate-help">Last recorded events for this map, not a live forecast.</p><ul id="weatherEvents"></ul>
+            </details>
+          </section>
           <section class="panel-section roster-section">
             <div class="section-heading">
               <h2>Saved player positions</h2>
@@ -96,12 +125,13 @@
 
         <div class="coord-readout">
           <span id="coordReadout" title="Metres from map centre. Positive X is east; positive Y is south. Grid squares are 504 × 504 m.">Grid — · X — m · Y — m</span>
-          <span id="appVersion" class="app-version">v1.1.2</span>
+          <span id="appVersion" class="app-version">v1.2.0</span>
         </div>
         <div id="mapTooltip" class="map-tooltip"></div>
       </section>
     </main>
-    <script src="icons.js?v=1.1.2"></script>
-    <script src="app.js?v=1.1.2"></script>
+    <script src="icons.js?v=1.2.0"></script>
+    <script src="tools.js?v=1.2.0"></script>
+    <script src="app.js?v=1.2.0"></script>
   </body>
 </html>
