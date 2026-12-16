@@ -10,3 +10,5 @@
 - The nearest Compose `.env` and `.private/publisher.json` contain the actual engine bind paths. These are server-local files shared with Windows, not a separate checkout or remote Samba mount.
 
 - Resource/map sprites are original ICARUS PNGs served locally under `map/icons/`; their pinned extraction sources and hashes are in `manifest.json`. `map/icons.js` shares cached badges between canvas, legend and tooltips. Preserve aliases such as Silicon→Silica, Exotic_Raw_Uranium→Uranium and Super_Cooled_Ice; verify all published resource types have artwork. Deep notches, cave rims and round node frames carry distinct meanings. Artwork-only changes deploy static files and do not require a publisher rebuild.
+
+- Saves and exported worldX/worldY use centimetres. User-facing X/Y values use whole metres from map centre (+X east, +Y south), alongside A–P/1–16 grid references; each cell is 504 m. Convert only the display, preserving the original world-to-map coordinates.

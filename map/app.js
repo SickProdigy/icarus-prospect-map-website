@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.1.1";
+  const APP_VERSION = "1.1.2";
   const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
@@ -131,7 +131,11 @@
 
   function formatWorld(point) {
     const world = point.worldX === undefined || point.worldY === undefined ? mapToCoordinates(point) : point;
-    return Math.round(world.worldX) + ", " + Math.round(world.worldY);
+    const metres = function (value) {
+      const rounded = Math.round(value / 100);
+      return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(Object.is(rounded, -0) ? 0 : rounded) + " m";
+    };
+    return "X " + metres(world.worldX) + " · Y " + metres(world.worldY);
   }
 
   function fitMap() {
@@ -680,8 +684,9 @@
     els.tooltip.innerHTML = [
       badge ? '<img class="tooltip-resource-icon" src="' + badge.url + '" alt="" width="44" height="44">' : "",
       "<strong>" + escapeHtml(hover.label) + "</strong>",
-      "Grid: " + escapeHtml(formatGrid(hover.item)),
-      "<br>World: " + escapeHtml(formatWorld(hover.item)),
+      '<span class="tooltip-grid">Grid ' + escapeHtml(formatGrid(hover.item)) + "</span>",
+      "<br>" + escapeHtml(formatWorld(hover.item)),
+      '<br><span class="coordinate-help">From map centre · +X east, +Y south</span>',
       details.length ? "<br>" + details.join("<br>") : ""
     ].join("");
     els.tooltip.style.left = Math.min(canvas.clientWidth - 280, pageX + 14) + "px";
@@ -741,8 +746,8 @@
     const rect = canvas.getBoundingClientRect();
     const local = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     const world = screenToWorld(local);
-    const olympus = mapToCoordinates(world);
-    els.coordReadout.textContent = olympus.grid + " | x: " + Math.round(olympus.worldX) + " y: " + Math.round(olympus.worldY);
+    const coordinates = mapToCoordinates(world);
+    els.coordReadout.textContent = coordinates.grid + " · " + formatWorld(coordinates);
     if (state.pointer && state.pointer.id === event.pointerId) {
       state.view.x += event.clientX - state.pointer.x;
       state.view.y += event.clientY - state.pointer.y;

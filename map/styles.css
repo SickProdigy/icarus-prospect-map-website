@@ -513,3 +513,7 @@ h2 {
 .marker-guide { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0 0 10px; }
 .tooltip-resource-icon { float: left; margin: 0 9px 5px 0; }
 .map-tooltip { min-height: 62px; }
+
+.tooltip-grid { font-weight: 800; color: var(--accent); }
+.coordinate-help { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.panel-section > .coordinate-help { margin-bottom: 10px; }

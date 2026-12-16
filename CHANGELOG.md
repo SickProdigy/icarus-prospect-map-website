@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Display coordinates in labelled metres rather than raw centimetres, with prominent grid references and explanations of map origin, axis directions and 504 m squares.
+
 ## 1.1.1
 
 - Use locally served ICARUS resource artwork for coal, metal ores, exotics, uranium, ice and other minerals on the map, legend and hover details.
