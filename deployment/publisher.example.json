@@ -1,12 +1,28 @@
 {
-  "activeProspect": "elysium",
+  "activeProspect": "prometheus-bob",
   "intervalSeconds": 30,
-  "serverSettings": "/server-settings.ini",
+  "serverSettings": "/server-settings/ServerSettings.ini",
   "destination": "icarus-map-publisher@YOUR_WEB_HOST",
   "sshKey": "/run/config/publisher_ed25519",
   "knownHosts": "/run/config/known_hosts",
   "prospects": [
-    {"id": "elysium", "label": "Elysium Try · Elysium", "mapId": "elysium", "source": "/prospects/Elysium Try.json"},
-    {"id": "olympus", "label": "SG-Olympus · Olympus", "mapId": "olympus", "source": "/prospects/SG-Olympus.json"}
+    {
+      "id": "elysium",
+      "label": "Elysium Try \u00b7 Elysium",
+      "mapId": "elysium",
+      "source": "/prospects/Elysium Try.json"
+    },
+    {
+      "id": "olympus",
+      "label": "SG-Olympus \u00b7 Olympus",
+      "mapId": "olympus",
+      "source": "/prospects/SG-Olympus.json"
+    },
+    {
+      "id": "prometheus-bob",
+      "label": "Prometheus & Bob \u00b7 Prometheus",
+      "mapId": "prometheus",
+      "source": "/prospects/Prometheus & Bob.json"
+    }
   ]
 }

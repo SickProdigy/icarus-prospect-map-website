@@ -12,7 +12,7 @@ from pathlib import Path
 
 FEED_DIR = Path("/var/www/clients/client2/web17/web/map/feeds")
 MAX_BYTES = 8 * 1024 * 1024
-ALLOWED = {"elysium": "elysium", "olympus": "olympus"}
+ALLOWED = {"elysium": "elysium", "olympus": "olympus", "prometheus-bob": "prometheus"}
 LAYERS = ("players", "bases", "resources", "deepOreSites", "caves", "drops", "other")
 NEW_LAYERS = ("exotics", "uranium", "tames", "landmarks")
 POINT_FIELDS = {"id", "x", "y", "worldX", "worldY", "worldZ", "grid", "name", "type", "kind", "rawClass", "health", "healthPoints",

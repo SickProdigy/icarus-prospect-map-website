@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -101,7 +102,9 @@ class SnapshotTests(unittest.TestCase):
                 previous = publish_maps.publish_once(config, {})
                 payload = json.loads(run.call_args.kwargs["input"])
                 self.assertEqual(payload["catalog"]["activeProspect"], "olympus")
-                settings.write_text("[/Script/Icarus.DedicatedServerSettings]\nLastProspectName=Elysium Try\n")
+                replacement = settings.with_suffix(".replacement")
+                replacement.write_text("[/Script/Icarus.DedicatedServerSettings]\nLastProspectName=Elysium Try\n")
+                os.replace(replacement, settings)
                 publish_maps.publish_once(config, previous)
                 payload = json.loads(run.call_args.kwargs["input"])
                 self.assertEqual(payload["catalog"]["activeProspect"], "elysium")

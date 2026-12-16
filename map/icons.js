@@ -1,14 +1,14 @@
 (function () {
   "use strict";
   const resourceFiles = {
-    aluminium: "aluminium", coal: "coal", copper: "copper", exotic: "exotic", gold: "gold", iron: "iron",
+    clay: "clay", redexotic: "red-exotic", aluminium: "aluminium", coal: "coal", copper: "copper", exotic: "exotic", gold: "gold", iron: "iron",
     limestone: "limestone", obsidian: "obsidian", oxite: "oxite", platinum: "platinum", salt: "salt",
     scoria: "scoria", silica: "silica", stone: "stone", sulfur: "sulfur", titanium: "titanium",
     unidentifiedrock: "unidentified-rock", uranium: "uranium", supercooledice: "super-cooled-ice"
   };
-  const aliases = { aluminum: "aluminium", bauxite: "aluminium", metal: "iron", silicon: "silica",
+  const aliases = { exoticredraw: "redexotic", aluminum: "aluminium", bauxite: "aluminium", metal: "iron", silicon: "silica",
     sulphur: "sulfur", exoticrawuranium: "uranium", ice: "supercooledice" };
-  const labels = { supercooledice: "Super-cooled ice", uranium: "Uranium", silica: "Silica" };
+  const labels = { redexotic: "Red exotic", supercooledice: "Super-cooled ice", uranium: "Uranium", silica: "Silica" };
   const animals = ["moa", "chicken", "rooster", "tusker", "raptor", "buffalo", "slinker", "cow", "bull", "arcticmoa", "chew", "dog", "cat", "storca", "tundramonkey"];
   const sprites = new Map();
   const badges = new Map();

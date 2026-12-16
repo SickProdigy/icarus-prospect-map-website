@@ -277,6 +277,20 @@
       "sha256": "59f48f6dcf8aa4a410ee1af0f8868f0665712525789399ab7b0c4654e04756ac",
       "width": 256,
       "height": 256
+    },
+    {
+      "file": "resources/clay.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/ITEM_Clay.png",
+      "sha256": "d7d8c7084c3dfdb1864fd596a01d5236ffc1a78dcb4c5c0adc44842c06a2bd16",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "resources/red-exotic.png",
+      "source": "https://raw.githubusercontent.com/jampick/icarus-toolkit/4fb80a2ff11a88fcd6262b064ccf60104891bc24/site/icons/T_ITEM_Ore_RedExotic_WithIcon.png",
+      "sha256": "7c9f25143cf67e9ccd0796bd9d0f45a2b63a373db4d7557729cd4df49615d80d",
+      "width": 96,
+      "height": 96
     }
   ]
 }

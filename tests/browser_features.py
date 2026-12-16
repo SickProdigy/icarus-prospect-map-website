@@ -18,7 +18,7 @@ async def check(args):
         page.on('request', lambda request: writes.append(request.url) if request.method != 'GET' else None)
         await page.goto(args.base_url.rstrip('/') + '/?prospect=elysium')
         await page.wait_for_function("document.getElementById('prospectName').textContent === 'Elysium Try'")
-        assert await page.evaluate('window.IcarusIcons.ready') == 39
+        assert await page.evaluate('window.IcarusIcons.ready') == await page.evaluate("fetch('icons/manifest.json').then(response => response.json()).then(manifest => manifest.assets.length)")
         assert await page.locator('#dropCount').inner_text() == '2'
         assert await page.locator('#structureCount').inner_text() == '1'
         assert await page.locator('#exoticCount').inner_text() == '5'

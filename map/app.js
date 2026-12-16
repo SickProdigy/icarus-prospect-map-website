@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.2.1";
+  const APP_VERSION = "1.2.2";
   const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
@@ -23,6 +23,7 @@
     filtersInitialized: false,
     catalog: null,
     selected: null,
+    followLastPlayed: true,
     generation: 0,
     timer: null,
     controller: null
@@ -168,7 +169,7 @@
     if (state.config.catalogUrl) {
       await refreshCatalog();
       const requested = new URLSearchParams(location.search).get("prospect");
-      await selectProspect(requested || state.catalog.activeProspect);
+      await selectProspect(requested || state.catalog.activeProspect, Boolean(requested));
     } else {
       // Existing single-feed installations remain supported.
       state.config.mode = normalizeMode(state.config.mode);
@@ -192,13 +193,14 @@
     catalog.prospects.forEach(function (prospect) {
       const option = document.createElement("option");
       option.value = prospect.id;
-      option.textContent = prospect.label + (prospect.id === catalog.activeProspect ? " · Current" : " · Snapshot");
+      option.textContent = prospect.label + (prospect.id === catalog.activeProspect ? " · Last played" : " · Snapshot");
       els.prospectSelect.appendChild(option);
     });
     if (state.selected) els.prospectSelect.value = state.selected.id;
   }
 
-  async function selectProspect(id) {
+  async function selectProspect(id, explicitSelection = true) {
+    state.followLastPlayed = !explicitSelection;
     const prospect = state.catalog.prospects.find(function (item) { return item.id === id; }) ||
       state.catalog.prospects.find(function (item) { return item.id === state.catalog.activeProspect; }) || state.catalog.prospects[0];
     state.generation += 1;
@@ -223,7 +225,8 @@
     els.layerList.replaceChildren();
     setStatus(false, "Loading prospect…");
     const url = new URL(location.href);
-    url.searchParams.set("prospect", prospect.id);
+    if (explicitSelection) url.searchParams.set("prospect", prospect.id);
+    else url.searchParams.delete("prospect");
     history.replaceState(null, "", url);
     draw();
     await Promise.all([loadTerrain(prospect, generation), fetchMap()]);
@@ -295,7 +298,7 @@
     setStatus(!stale, feedUpdatedText());
     if (stale) els.connectionText.textContent = "Save is old";
     els.prospectNote.textContent = state.selected.mode === "live"
-      ? "Refreshes automatically. Player markers show positions at the last save, not confirmed online status."
+      ? "Last played on the server. Refreshes automatically. Player markers show positions at the last save, not confirmed online status."
       : "Archived prospect snapshot. Player markers show positions recorded in this save.";
     els.prospectNote.textContent += state.terrainError;
   }
@@ -852,6 +855,9 @@
       try {
         if (state.config.catalogUrl) {
           await refreshCatalog();
+          if (state.followLastPlayed && state.selected.id !== state.catalog.activeProspect) {
+            await selectProspect(state.catalog.activeProspect, false);
+          }
           const current = state.catalog.prospects.find(function (item) { return item.id === state.selected.id; });
           if (current) state.selected = Object.assign({}, current, { mode: current.id === state.catalog.activeProspect ? "live" : "snapshot" });
         }

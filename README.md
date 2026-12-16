@@ -1,8 +1,8 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.2.1`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.2.2`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
-Visitors can choose **Elysium Try** or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=elysium` or `?prospect=olympus`. The current prospect opens by default; choosing the archive never replaces the current server's save.
+Visitors can choose **Prometheus & Bob**, **Elysium Try**, or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=prometheus-bob`, `?prospect=elysium` or `?prospect=olympus`. The server's last-played prospect opens by default and is marked **Last played**; choosing the archive never replaces the current server's save.
 
 ## Saved positions and freshness
 
@@ -10,11 +10,13 @@ Player markers are positions recorded in a save, not proof that those players ar
 
 The page displays the **source save timestamp**, including its date. Exporting an unchanged save does not advance it. Current-prospect saves older than three minutes show **Save is old**; archived prospects show **Snapshot**. The browser checks feeds every 30 seconds. Terrain and all player/resource markers come from the selected prospect only.
 
+Opening `/map/` without a `prospect` query follows the last-played default, including later catalog changes. Selecting a prospect explicitly adds its shareable query parameter and preserves that selection across refreshes. Automatic default selection does not pin a stale query parameter into the browser URL.
+
 The publisher uses `ServerSettings.ini`'s `LastProspectName` to identify the current configured prospect among the published list. This is the last selected prospect, not a live server-presence check. If it cannot match a known prospect, it uses `activeProspect` from the publisher configuration. Omit `serverSettings` to select the current prospect manually with `activeProspect`.
 
 ## Deployment
 
-The website is static; it does not need a container or access to game saves. On the current ISPConfig host, its document root is `/var/www/clients/client2/web17/web` and the app is under `map/`. Publish `index.html` and the `map/` application files, including both terrain directories. Do not upload `.private/`, raw saves, `.env`, exporter code, or deployment keys into the website.
+The website is static; it does not need a container or access to game saves. On the current ISPConfig host, its document root is `/var/www/clients/client2/web17/web` and the app is under `map/`. Publish `index.html` and the `map/` application files, including all terrain directories. Do not upload `.private/`, raw saves, `.env`, exporter code, or deployment keys into the website.
 
 The publisher runs on the Debian Docker engine alongside the game server. The shared source checkout is already available there; rebuilding its image is what makes code changes available to the worker.
 
@@ -23,11 +25,11 @@ The publisher runs on the Debian Docker engine alongside the game server. The sh
 
    ```dotenv
    ICARUS_PROSPECTS_DIR=/path/to/icarus/data/Saved/PlayerData/DedicatedServer/Prospects
-   ICARUS_SETTINGS_FILE=/path/to/icarus/data/Saved/Config/WindowsServer/ServerSettings.ini
+   ICARUS_SETTINGS_DIR=/path/to/icarus/data/Saved/Config/WindowsServer
    ICARUS_PUBLISHER_CONFIG_DIR=/path/to/icarus-prospect-map-website/.private
    ```
 
-3. Install `deployment/receive_maps.py` as root-owned `/usr/local/lib/icarus-map-receiver.py` on the web server. Create a dedicated `icarus-map-publisher` account and a writable `map/feeds/` directory owned by that account. The receiver's `FEED_DIR` must match this directory. Its allowlist intentionally contains only `elysium` and `olympus`.
+3. Install `deployment/receive_maps.py` as root-owned `/usr/local/lib/icarus-map-receiver.py` on the web server. Create a dedicated `icarus-map-publisher` account and a writable `map/feeds/` directory owned by that account. The receiver's `FEED_DIR` must match this directory. Its allowlist intentionally contains `elysium`, `olympus` and `prometheus-bob`.
 4. Authorize only the dedicated publisher public key, with this forced command:
 
    ```text
@@ -45,7 +47,7 @@ The publisher runs on the Debian Docker engine alongside the game server. The sh
 
 The existing deployment is configured with its own ignored files. Do not regenerate its active key during routine updates. Change the source filenames/current prospect in `.private/publisher.json`; the worker rereads it every cycle. Keep IDs, maps and receiver allowlists consistent when adding support for more terrains.
 
-The container mounts saves and settings **read-only**, runs as a non-root user, and has no Docker socket. The SSH identity can invoke only the receiver, with forwarding disabled; it cannot open a general shell or write website application files. The receiver accepts bounded, validated feeds for its two allowed prospects and atomically replaces each JSON file. It publishes the catalog after the feeds, so it cannot advertise a missing feed.
+The container mounts saves and the settings directory **read-only** (the whole directory keeps replacements of `ServerSettings.ini` visible), runs as a non-root user, and has no Docker socket. The SSH identity can invoke only the receiver, with forwarding disabled; it cannot open a general shell or write website application files. The receiver accepts bounded, validated feeds for its registered prospects and atomically replaces each JSON file. It publishes the catalog after the feeds, so it cannot advertise a missing feed.
 
 ## Export safety
 
@@ -53,7 +55,7 @@ The exporter reads a temporary in-memory copy and checks file identity, nanoseco
 
 No player-free maintenance window is required to attempt exports. New positions still depend on the game completing saves. A successful live-feed read is not a test of player movement during an occupied session.
 
-Public feeds omit source filesystem paths, account IDs and character-slot identifiers. Both terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
+Public feeds omit source filesystem paths, account IDs and character-slot identifiers. All three terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
 
 ## Saved data layers
 

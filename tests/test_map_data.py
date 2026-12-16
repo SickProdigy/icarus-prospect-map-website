@@ -87,6 +87,22 @@ class MapDataTests(unittest.TestCase):
         self.assertEqual(result['weatherEvents'][0]['region'], 'Tundra')
         self.assertEqual(result['weatherEvents'][0]['elapsedSeconds'], 30)
 
+    def test_prometheus_profile_weather_and_registered_feed(self):
+        root = {'_snapshotModifiedAt': 0, 'ProspectInfo': {'ProspectDTKey': 'OpenWorld_Prometheus', 'ProspectID': 'Prometheus & Bob'}}
+        weather = prop('LatestWeatherEvents', children=[
+            prop('Event', children=[prop('WeatherEventRowName', 'Medium_Rain'), prop('BiomeGroupRowName', 'Pro_Conifer')]),
+            prop('Event', children=[prop('WeatherEventRowName', 'Medium_Rain'), prop('BiomeGroupRowName', 'Ely_Tundra')])])
+        records = [record('BP_WeatherController_C', 'weather', _props=[weather]),
+                   record('BP_Deep_Mining_Ore_Deposit_C', 'coal', resource='Coal', remaining=-1)]
+        with patch.object(e, 'load_prospect', return_value=(root, [])), patch.object(e, 'actor_records', return_value=records):
+            feed = e.make_feed(Path('/private/Prometheus & Bob.json'))
+        self.assertEqual(feed['map']['id'], 'prometheus')
+        self.assertEqual(feed['map']['bounds'], e.fixed_bounds('olympus'))
+        self.assertEqual([event['region'] for event in feed['weatherEvents']], ['Conifer'])
+        receive_maps.validate_feed('prometheus-bob', feed)
+        with self.assertRaises(ValueError): receive_maps.validate_feed('olympus', feed)
+
+
     def test_receiver_validates_new_layers_and_rejects_nonpublic_data(self):
         feed = self.export([record('BP_MetaDeposit_Uranium_Node_C', 'a', remaining=20)])
         receive_maps.validate_feed('elysium', feed)

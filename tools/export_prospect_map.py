@@ -26,10 +26,12 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "map" / "live-map.json"
 GRID_COLS = 16
 GRID_ROWS = 16
 # Icarus Intel's 16 x 50400 cm world grid, centered at world (0, 0).
-# Both local terrain sets use this extent; do not infer it from actor bounds.
+# All supported terrain sets use this extent; do not infer it from actor bounds.
 MAP_PROFILES = {
     "olympus": {"prospectKeys": ["Outpost006_Olympus", "OpenWorld_Olympus"],
                 "min_x": -403200, "max_x": 403200, "min_y": -403200, "max_y": 403200},
+    "prometheus": {"prospectKeys": ["OpenWorld_Prometheus"],
+                   "min_x": -403200, "max_x": 403200, "min_y": -403200, "max_y": 403200},
     "elysium": {"prospectKeys": ["OpenWorld_Elysium"],
                 "min_x": -403200, "max_x": 403200, "min_y": -403200, "max_y": 403200},
 }
@@ -493,7 +495,7 @@ def saved_weather(records: list[dict[str, Any]], map_id: str) -> list[dict[str, 
             biome = value_of(event.find("BiomeGroupRowName"))
             if not isinstance(key, str) or not isinstance(biome, str):
                 continue
-            if not biome.startswith({"elysium": "Ely_", "olympus": "Olympus_"}[map_id]):
+            if not biome.startswith({"elysium": "Ely_", "olympus": "Olympus_", "prometheus": "Pro_"}[map_id]):
                 continue
             label = labels.get(key, {})
             elapsed = number(value_of(event.find("TimeElapsed")))

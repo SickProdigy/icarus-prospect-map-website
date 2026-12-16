@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Add the Prometheus & Bob prospect, verified Prometheus coordinates and local terrain tiles.
+- Mount the settings directory read-only so atomic settings-file replacements cannot leave LastProspectName stale.
+- Mark the server's last-played prospect and open it by default; automatic selection follows catalog changes without pinning old prospects in the URL. Explicit prospect links remain selected.
+
 ## 1.2.1
 
 - Show only the in-game grid location in tooltips and cursor readouts: white normal-weight Grid label and bold yellow cell.

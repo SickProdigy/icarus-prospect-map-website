@@ -13,5 +13,5 @@ services:
       - /tmp:size=32m,mode=1777
     volumes:
       - ${ICARUS_PROSPECTS_DIR:?Set ICARUS_PROSPECTS_DIR in .env}:/prospects:ro
-      - ${ICARUS_SETTINGS_FILE:?Set ICARUS_SETTINGS_FILE in .env}:/server-settings.ini:ro
+      - ${ICARUS_SETTINGS_DIR:?Set ICARUS_SETTINGS_DIR in .env}:/server-settings:ro
       - ${ICARUS_PUBLISHER_CONFIG_DIR:?Set ICARUS_PUBLISHER_CONFIG_DIR in .env}:/run/config:ro
