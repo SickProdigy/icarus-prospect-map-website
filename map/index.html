@@ -15,7 +15,7 @@
     <meta name="twitter:description" content="Track an Icarus prospect with an interactive prospect map for players, bases, ore, deep ore deposits, caves, geysers, and drop ships.">
     <link rel="canonical" href="https://icarus.sickgaming.net/map/">
     <title>Sick Gaming Icarus Prospect Map</title>
-    <link rel="stylesheet" href="styles.css?v=1.2.0">
+    <link rel="stylesheet" href="styles.css?v=1.2.1">
   </head>
   <body>
     <main class="app-shell">
@@ -82,7 +82,6 @@
             <label class="depletion-toggle"><input id="hideDepleted" type="checkbox" checked> Hide depleted sites</label>
             <p class="coordinate-help">Resource counts show visible / saved. Rocks with unknown material are labelled explicitly.</p>
             <p class="marker-guide">Notched frames: deep deposits · White rim: cave sites · Round frames: ore nodes</p>
-            <p class="coordinate-help">Grid squares: 504 × 504 m. Coordinates are metres from map centre; +X east, +Y south.</p>
             <div id="layerList" class="layer-list"></div>
           </section>
 
@@ -124,14 +123,14 @@
         </aside>
 
         <div class="coord-readout">
-          <span id="coordReadout" title="Metres from map centre. Positive X is east; positive Y is south. Grid squares are 504 × 504 m.">Grid — · X — m · Y — m</span>
-          <span id="appVersion" class="app-version">v1.2.0</span>
+          <span id="coordReadout" title="In-game map grid"><span class="grid-label">Grid</span> <b class="grid-location">—</b></span>
+          <span id="appVersion" class="app-version">v1.2.1</span>
         </div>
         <div id="mapTooltip" class="map-tooltip"></div>
       </section>
     </main>
-    <script src="icons.js?v=1.2.0"></script>
-    <script src="tools.js?v=1.2.0"></script>
-    <script src="app.js?v=1.2.0"></script>
+    <script src="icons.js?v=1.2.1"></script>
+    <script src="tools.js?v=1.2.1"></script>
+    <script src="app.js?v=1.2.1"></script>
   </body>
 </html>

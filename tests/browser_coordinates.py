@@ -1,4 +1,4 @@
-"""Check coordinate units and grid references against known world positions in an isolated browser feed."""
+"""Check grid-only location displays against known world positions in an isolated browser feed."""
 import argparse
 import asyncio
 import json
@@ -20,12 +20,12 @@ async def check(args):
             await route.fulfill(content_type="application/json", body=json.dumps(current))
 
         await page.route("**/feeds/elysium.json", serve_fixture)
-        cases = [(-15956, 301719, "H14", "X -160 m · Y 3,017 m"),
+        cases = [(-112300, 98200, "F10", ""), (-15956, 301719, "H14", ""),
                  (0, 0, "I9", "X 0 m · Y 0 m"),
                  (-403200, -403200, "A1", "X -4,032 m · Y -4,032 m"),
                  (403199, 403199, "P16", "X 4,032 m · Y 4,032 m"),
                  (-0.4, -0.4, "H8", "X 0 m · Y 0 m")]
-        for world_x, world_y, cell, text in cases:
+        for world_x, world_y, cell, _old_coordinate_text in cases:
             # Only the network response in this browser is replaced; no real save/feed is modified.
             x = (world_x + 403200) / 806400 * 4096
             y = (world_y + 403200) / 806400 * 4096
@@ -47,19 +47,26 @@ async def check(args):
             # Move away first so reloading at the same location still produces pointermove.
             await page.mouse.move(80, 400)
             await page.mouse.move(left + x / 4096 * extent, top + y / 4096 * extent)
-            print("Checking", cell, text, flush=True)
+            print("Checking grid", cell, flush=True)
             tooltip = page.locator("#mapTooltip")
             await tooltip.wait_for(state="visible")
             content = await tooltip.inner_text()
             assert "Grid " + cell in content, content
-            assert text in content, content
-            assert "From map centre" in content, content
-            assert " m" in await page.locator("#coordReadout").inner_text()
-            assert "-0 m" not in content
-            if cell == "H14" and args.screenshot:
+            assert "From map centre" not in content and "X " not in content and "Y " not in content, content
+            assert await tooltip.locator('.grid-label').inner_text() == 'Grid'
+            assert await tooltip.locator('.grid-location').inner_text() == cell
+            label = await tooltip.locator('.grid-label').evaluate('(element) => ({color: getComputedStyle(element).color, weight: getComputedStyle(element).fontWeight})')
+            location = await tooltip.locator('.grid-location').evaluate('(element) => ({color: getComputedStyle(element).color, weight: getComputedStyle(element).fontWeight})')
+            assert label == {'color': 'rgb(255, 255, 255)', 'weight': '400'}, label
+            assert location == {'color': 'rgb(240, 197, 80)', 'weight': '800'}, location
+            assert await page.locator('#coordReadout .grid-label').inner_text() == 'Grid'
+            assert 'X ' not in await page.locator('#coordReadout').inner_text()
+            if cell == "F10" and args.screenshot:
                 await page.screenshot(path=args.screenshot)
+        await page.mouse.move(100, 400)  # Outside the terrain, not under a control.
+        assert await page.locator('#coordReadout .grid-location').inner_text() == '—'
         assert not errors, errors
-        print("Coordinate checks passed: supplied H14 example, origin, both map edges, negative-zero rounding; no JS errors")
+        print("Grid display checks passed: H14, origin, both edges, exact boundary precision, outside map, white regular label and yellow bold location; no JS errors")
         await browser.close()
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Show only the in-game grid location in tooltips and cursor readouts: white normal-weight Grid label and bold yellow cell.
+- Remove coordinate/origin explanations from location displays and avoid clamped grid labels outside the terrain.
+
 ## 1.2.0
 
 - Separate exotics/uranium from unlimited deep deposits; include saved rock/mined-out records and hide depleted sites by default.

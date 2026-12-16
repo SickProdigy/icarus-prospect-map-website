@@ -514,7 +514,9 @@ h2 {
 .tooltip-resource-icon { float: left; margin: 0 9px 5px 0; }
 .map-tooltip { min-height: 62px; }
 
-.tooltip-grid { font-weight: 800; color: var(--accent); }
+.tooltip-grid, .grid-label { font-weight: 400; color: #fff; }
+.grid-location { font-weight: 800; color: #f0c550; }
+.coord-readout .grid-label, .coord-readout .grid-location { display: inline; }
 .coordinate-help { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .panel-section > .coordinate-help { margin-bottom: 10px; }
 

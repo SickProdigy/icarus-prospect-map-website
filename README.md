@@ -1,6 +1,6 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.2.0`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.2.1`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
 Visitors can choose **Elysium Try** or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=elysium` or `?prospect=olympus`. The current prospect opens by default; choosing the archive never replaces the current server's save.
 
@@ -78,7 +78,7 @@ The **⚑** toolbar tool places a personal pin: click the map, name it and choos
 
 ## Grid and coordinates
 
-The grid is A–P by 1–16. Each square is 504 × 504 metres. Tooltip and cursor X/Y values are metres from the map centre: positive X is east, positive Y is south. Saves store centimetres; the display divides by 100 and rounds to whole metres. For example raw `(-15956, 301719)` is in H14 and displays approximately `X -160 m · Y 3,017 m`. The world-to-map transform and marker positions remain in their original precision.
+Locations use the in-game A–P / 1–16 grid. Tooltips and the cursor readout show a white, normal-weight **Grid** label and a bold yellow location such as **F10**. World coordinates and map-centre explanations are omitted from location displays. Pointer positions outside the terrain show an em dash rather than a clamped edge square. Saves retain original world coordinates internally for marker placement and horizontal distance calculations.
 
 ## Resource and map icons
 
