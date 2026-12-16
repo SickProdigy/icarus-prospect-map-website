@@ -55,7 +55,7 @@ The exporter reads a temporary in-memory copy and checks file identity, nanoseco
 
 No player-free maintenance window is required to attempt exports. New positions still depend on the game completing saves. A successful live-feed read is not a test of player movement during an occupied session.
 
-Public feeds omit source filesystem paths, account IDs and character-slot identifiers. All three terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
+Public feeds omit source filesystem paths, account IDs and character-slot identifiers. Prometheus uses the expanded locally cached terrain set so the southern sector is drawn beneath saved markers. All three terrain profiles use a 16×16 grid over world coordinates `-403200…403200` centimetres on each axis. Terrain is served locally; browsers do not hotlink map tiles. Elysium's registration was checked against exported cave entrances and Icarus Intel's map coordinates.
 
 ## Saved data layers
 

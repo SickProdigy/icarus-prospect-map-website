@@ -61,7 +61,7 @@ async def check(args):
         assert await page.locator('#prospectName').inner_text() == 'SG-Olympus'
         await page.goto(base + '?prospect=elysium')
         await page.wait_for_function("document.getElementById('prospectName').textContent === 'Elysium Try'")
-        assert (await page.locator('option[value="prometheus-bob"]').inner_text()).endswith('Last played')
+        assert 'Last played' in await page.locator('option[value="prometheus-bob"]').inner_text()
         assert not errors, errors
         print('Browser checks passed: new Prometheus map, all three prospects, default/reload, automatic last-played changes, explicit selection/link preservation and resource artwork; no JS errors')
         await browser.close()

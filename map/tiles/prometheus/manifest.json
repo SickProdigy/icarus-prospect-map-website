@@ -5,7 +5,7 @@
   "tileHeight": 512,
   "compositeWidth": 4096,
   "compositeHeight": 4096,
-  "source": "https://www.icarusintel.com/",
+  "source": "https://www.icarusintel.com/maps/prometheus2/",
   "tiles": [
     [
       "0_0.jpg",

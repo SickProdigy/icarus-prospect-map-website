@@ -193,7 +193,7 @@
     catalog.prospects.forEach(function (prospect) {
       const option = document.createElement("option");
       option.value = prospect.id;
-      option.textContent = prospect.label + (prospect.id === catalog.activeProspect ? " · Last played" : " · Snapshot");
+      option.textContent = (prospect.id === catalog.activeProspect ? "Last played · " : "") + prospect.label + (prospect.id === catalog.activeProspect ? "" : " · Snapshot");
       els.prospectSelect.appendChild(option);
     });
     if (state.selected) els.prospectSelect.value = state.selected.id;
