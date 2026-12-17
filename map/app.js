@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.2.3";
+  const APP_VERSION = "1.2.4";
   const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
@@ -369,7 +369,7 @@
       const items = definition.layer === "deepOreSites" ? getDeepOreSites(state.data) : state.data[definition.layer] || [];
       items.filter(siteVisible).forEach(function (item) {
         entries.push({ item: item, layer: definition.layer, key: filterKey(definition.group, item.type),
-          label: icons.resourceLabel(item.type) + " · " + definition.title,
+          label: icons.resourceLabel(item.type) + (definition.layer === "resources" ? "" : " · " + definition.title),
           deep: definition.layer === "deepOreSites", resource: true });
       });
     });
@@ -682,8 +682,8 @@
     if (item.depleted) details.push("Depleted / fully mined");
     else if (Number.isFinite(item.remaining)) details.push("Remaining: " + item.remaining.toLocaleString());
     else if (item.unlimited) details.push("Unlimited deep deposit");
-    if (Number.isFinite(item.remainingPercent)) details.push("Rock remaining: " + item.remainingPercent + "%");
-    if (item.materialKnown === false) details.push("Material not identified in this save");
+    if (Number.isFinite(item.remainingPercent)) details.push("Remaining: " + item.remainingPercent + "%");
+    if (item.materialKnown === false) details.push("Material not recorded");
     if (item.species) details.push("Species: " + escapeHtml(item.species));
     if (Number.isFinite(item.healthPoints)) details.push("Saved health: " + Math.round(item.healthPoints) + " HP");
     if (item.pieceCount) {

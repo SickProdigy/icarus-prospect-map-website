@@ -1,6 +1,6 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.2.3`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.2.4`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
 Visitors can choose **Prometheus & Bob**, **Elysium Try**, or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=prometheus-bob`, `?prospect=elysium` or `?prospect=olympus`. The server's last-played prospect opens by default and is marked **Last played**; choosing the archive never replaces the current server's save.
 
