@@ -23,4 +23,4 @@
 
 - Mount the WindowsServer settings directory read-only at /server-settings and read /server-settings/ServerSettings.ini. Do not bind only the file: the game replaces it atomically, pinning a file mount to stale LastProspectName data.
 
-- Deep-deposit resource filters start disabled on each prospect. Preserve manual enablement during polling; All can still enable every layer. Other resource categories retain their existing defaults.
+- Deep-deposit and unidentified-rock resource filters start disabled on each prospect. Preserve manual enablement during polling; All can still enable every layer. Other resource categories retain their existing defaults.

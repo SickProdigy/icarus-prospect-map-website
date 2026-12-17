@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5
+
+- Start unidentified-rock layers hidden alongside deep deposits, retaining manual toggles and All.
+
 ## 1.2.4
 
 - Remove the repeated Rock suffix from ordinary-rock tooltips/search results and shorten unknown-material/mining-progress details.
