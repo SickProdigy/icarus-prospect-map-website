@@ -1,0 +1,30 @@
+{
+  "screenshots": [
+    {
+      "file": "overview.png",
+      "alt": "Prometheus prospect overview with saved markers, prospect selection and layer controls",
+      "kind": "screenshot",
+      "source_label": "Anonymous public website capture; player markers are saved positions, not online presence",
+      "source_url": "https://icarus.sickgaming.net/map/?prospect=prometheus-bob",
+      "captured": "2026-12-17",
+      "primary": true,
+      "public": true,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a8b20d1b56804fbf442ac179e962b1b636dbe974b203759a72e137ecef582a0a"
+    },
+    {
+      "file": "resource-search.png",
+      "alt": "Iron deposit search with nearest results, in-game grid locations and original resource icons",
+      "kind": "screenshot",
+      "source_label": "Anonymous public website capture; player markers are saved positions, not online presence",
+      "source_url": "https://icarus.sickgaming.net/map/?prospect=prometheus-bob",
+      "captured": "2026-12-17",
+      "primary": false,
+      "public": true,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "4b0ce83461a16dfc7ed93f55a4b575e88f325f4d73c77a0a56ce3a4faaf2ebd1"
+    }
+  ]
+}

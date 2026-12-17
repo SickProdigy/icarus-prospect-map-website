@@ -24,3 +24,5 @@
 - Mount the WindowsServer settings directory read-only at /server-settings and read /server-settings/ServerSettings.ini. Do not bind only the file: the game replaces it atomically, pinning a file mount to stale LastProspectName data.
 
 - Deep-deposit and unidentified-rock resource filters start disabled on each prospect. Preserve manual enablement during polling; All can still enable every layer. Other resource categories retain their existing defaults.
+
+- Keep a small current set of anonymous public UI captures in `docs/screenshots/`, linked from the README. Maintain `manifest.json` with actual capture dates, public approval, one primary image, dimensions and SHA-256. Portfolio imports are separately curated; changing this repo does not refresh the portfolio.

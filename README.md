@@ -4,6 +4,20 @@ Version `1.2.5`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, 
 
 Visitors can choose **Prometheus & Bob**, **Elysium Try**, or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=prometheus-bob`, `?prospect=elysium` or `?prospect=olympus`. The server's last-played prospect opens by default and is marked **Last played**; choosing the archive never replaces the current server's save.
 
+## Screenshots
+
+Captured from the public website on December 17, 2026 (v1.2.5). Player markers show saved positions, not online presence.
+
+![Prometheus prospect overview with saved markers, prospect selection and layer controls](docs/screenshots/overview.png)
+
+Prometheus overview with the prospect selector and configurable map layers.
+
+![Iron deposit search with nearest results, in-game grid locations and original resource icons](docs/screenshots/resource-search.png)
+
+Find nearby resources and jump to a result; selecting a deposit enables its layer.
+
+Public capture metadata, dimensions and checksums are in [the screenshot manifest](docs/screenshots/manifest.json). The primary overview is available for portfolio imports; portfolio previews are curated separately rather than automatically synchronized from this README.
+
 ## Saved positions and freshness
 
 Player markers are positions recorded in a save, not proof that those players are online. The game's `IsCurrentlyPlaying` flags can persist while the dedicated server is back at its lobby. Players without a readable saved actor position are omitted instead of being placed at the map centre.
