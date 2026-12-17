@@ -1,6 +1,6 @@
 # SickGaming Icarus Prospect Map
 
-Version `1.2.2`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
+Version `1.2.3`. A static pan/zoom map at `https://icarus.sickgaming.net/map/`, with a prospect selector and a separate Docker publisher that reads dedicated-server saves.
 
 Visitors can choose **Prometheus & Bob**, **Elysium Try**, or the preserved **SG-Olympus** prospect. Each has its own terrain and feed. Share a selection with `?prospect=prometheus-bob`, `?prospect=elysium` or `?prospect=olympus`. The server's last-played prospect opens by default and is marked **Last played**; choosing the archive never replaces the current server's save.
 
@@ -59,7 +59,7 @@ Public feeds omit source filesystem paths, account IDs and character-slot identi
 
 ## Saved data layers
 
-The schema-v2 feed separates ordinary saved rocks, deep deposits, exotics, uranium, building groups, tames/mounts, landmarks, caves, actual dropships and geysers. The map defaults to hiding depleted sites; resource filter counts show **visible / saved**. Toggle **Hide depleted sites** to inspect mined-out rocks or exhausted finite deposits.
+The schema-v2 feed separates ordinary saved rocks, deep deposits, exotics, uranium, building groups, tames/mounts, landmarks, caves, actual dropships and geysers. Deep-deposit layers start hidden and can be enabled individually or with All. The map defaults to hiding depleted sites; resource filter counts show **visible / saved**. Toggle **Hide depleted sites** to inspect mined-out rocks or exhausted finite deposits.
 
 - Finite exotic/uranium deposits expose saved remaining quantities. Negative deep-ore counters are represented as unlimited, never negative stock. Super-cooled ice belongs to deep deposits. Materials absent from a rock record are labelled **Unidentified rock**, with a generic game rock symbol. Saved rock records are not a complete survey of every untouched rock on the terrain.
 - Deposit deduplication uses opaque actor identity, not rounded positions. Nearby distinct deposits/geysers survive independently. Dropship spawn managers are excluded from ship counts.

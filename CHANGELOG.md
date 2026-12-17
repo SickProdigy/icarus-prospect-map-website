@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Start deep-deposit layers hidden while retaining individual toggles and All.
+
 ## 1.2.2
 
 - Add the Prometheus & Bob prospect, verified Prometheus coordinates and local terrain tiles.

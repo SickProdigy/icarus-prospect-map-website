@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = "1.2.2";
+  const APP_VERSION = "1.2.3";
   const icons = window.IcarusIcons;
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
@@ -392,7 +392,7 @@
         const count = counts.get(type);
         items.push({ group: definition.group, key: filterKey(definition.group, type), label: icons.resourceLabel(type),
           resource: type, deep: definition.layer === "deepOreSites", count: count.visible + "/" + count.total,
-          color: oreColor(type), shape: "circle" });
+          color: oreColor(type), shape: "circle", defaultChecked: definition.layer !== "deepOreSites" });
       });
     });
     const others = new Map();

@@ -22,3 +22,5 @@
 - Prometheus & Bob uses key OpenWorld_Prometheus, map profile prometheus and registered feed ID prometheus-bob. Its local terrain uses Icarus Intel's expanded prometheus2 terrain set so saved markers in the southern sector have a terrain background. LastProspectName selects the Last played default; it is not a live-presence signal. No-query visits follow that default and must not acquire an explicit prospect query until the visitor chooses a map. Explicit links and per-prospect pins remain independent.
 
 - Mount the WindowsServer settings directory read-only at /server-settings and read /server-settings/ServerSettings.ini. Do not bind only the file: the game replaces it atomically, pinning a file mount to stale LastProspectName data.
+
+- Deep-deposit resource filters start disabled on each prospect. Preserve manual enablement during polling; All can still enable every layer. Other resource categories retain their existing defaults.
